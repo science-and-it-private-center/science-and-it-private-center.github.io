@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Science and IT Private Center | সায়েন্স এন্ড আইটি প্রাইভেট সেন্টার</title>
+<meta name="description" content="Science and IT Private Center (সায়েন্স এন্ড আইটি প্রাইভেট সেন্টার): স্টুডেন্ট লগইন, রুটিন, বেতন ও উপস্থিতি।">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 "Hind Siliguri",sans-serif;background:#eef1fb;color:#1b2140;--c:#3949ab}
+header{background:linear-gradient(120deg,#1a237e,#00838f);color:#fff;text-align:center;padding:26px 12px}h1{margin:0;font-size:1.45rem}
+main{padding:10px}
+#grid button{min-height:30vh}
+.tabs{display:flex;gap:6px}.tabs button{flex:1;background:#9e9e9e}.tabs button.on{background:var(--c)}
+.full{width:100%;height:auto}
+.sheet{overflow:auto;max-height:75vh;background:#fff}table{border-collapse:collapse}
+th,td{border:1px solid #9fa8c0;min-width:40px;height:40px;text-align:center;padding:0}
+th{background:#ede7f6;position:sticky;top:0;z-index:1}
+td:first-child,th:first-child{position:sticky;left:0;min-width:130px;max-width:150px;background:#ede7f6;text-align:left;padding:0 6px}th:first-child{z-index:2}
+td button{width:100%;height:40px;margin:0;padding:0;background:none;color:inherit;font-size:1.2rem}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;border-top:5px solid var(--c);box-shadow:0 2px 8px #0002}
+#grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#grid button{margin:0;border-radius:18px;font-size:1.1rem;font-weight:700}
+input,textarea,select,button{font:inherit;padding:9px;border:1px solid #c5cae9;border-radius:8px}
+label{display:block;margin-bottom:8px}label input,textarea{width:100%}
+button{background:var(--c);color:#fff;border:0;cursor:pointer;margin:3px}
+.m{display:flex;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid #e0e3f5;padding:7px 0}
+img{width:64px;height:78px;object-fit:cover;border-radius:8px}
+input[type=checkbox]{width:26px;height:26px}.pre{white-space:pre-wrap}
+.red{color:#c62828;font-weight:700}.green{color:#2e7d32;font-weight:700}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><h1>Science and IT Private Center</h1><div>সায়েন্স এন্ড আইটি প্রাইভেট সেন্টার</div></header>
+<main>
+<p id="msg" class="red"></p>
+<form id="login" class="card"><h2>লগইন</h2><label>স্টুডেন্ট আইডি / অ্যাডমিন ইমেইল<input name="id" required></label><label>পাসওয়ার্ড<input name="pw" type="password" required></label><button>প্রবেশ করুন</button></form>
+<div id="panel" hidden><button id="back">← মূল পাতা</button><button id="out">লগআউট</button><div id="view"></div></div>
+</main>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getAuth,signInWithEmailAndPassword as signIn,createUserWithEmailAndPassword as create,signOut,onAuthStateChanged,inMemoryPersistence,setPersistence}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const config={apiKey:"AIzaSyDq3HEv8VEu79e4vbHbacAhjJjJViHBYwQ",authDomain:"science-and-it-private-center.firebaseapp.com",projectId:"science-and-it-private-center",appId:"1:608737026201:web:66ea701d0c9bc28499d808"};
+const app=initializeApp(config),auth=getAuth(app),db=getFirestore(app),auth2=getAuth(initializeApp(config,'maker'));
+const $=s=>document.querySelector(s),view=$('#view');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const bn=n=>Number(n||0).toLocaleString('bn-BD');
+const mail=v=>v.includes('@')?v.trim():v.trim().toLowerCase()+'@student.sic.local';
+const d=new Date(),today=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),cur=today.slice(0,7);
+const mName=m=>new Date(m+'-15').toLocaleDateString('bn-BD',{month:'long',year:'numeric'});
+const dName=x=>new Date(x+'T12:00').toLocaleDateString('bn-BD',{day:'numeric',month:'long'});
+let admin=false,list={},pay={},classes={},month=cur,page='',tab='routine',rows={};
+function months(a){const r=[];let[y,m]=a.split('-').map(Number);for(;;){const k=y+'-'+String(m).padStart(2,'0');if(k>cur||r.length>240)return r;r.push(k);if(++m>12){m=1;y++}}}
+const due=s=>(s.oldPaid?0:+s.old||0)+months(s.start).filter(m=>s.paid[m]==null).length*s.fee;
+const run=async f=>{$('#msg').textContent='';try{await f()}catch(e){console.error(e);$('#msg').textContent='কাজটি হয়নি: '+(e.code||e.message)}};
+const all=()=>Object.entries(list).sort((a,b)=>a[1].sid.localeCompare(b[1].sid,undefined,{numeric:true}));
+const pic=s=>s.photo?`<img src="${esc(s.photo)}" alt="">`:'';
+const PAGES={id:['স্টুডেন্ট আইডি','#1565c0'],fee:['বেতন ও পেমেন্ট','#2e7d32'],routine:['রুটিন ও সিট','#e65100'],att:['উপস্থিতি','#6a1b9a']};
+
+function show(p){page=p;document.body.style.setProperty('--c',PAGES[p]?.[1]||'#3949ab');$('#back').hidden=!p;
+ if(!p){view.innerHTML=`<div id="grid">${Object.entries(PAGES).map(([k,[n,c]])=>`<button data-page="${k}" style="background:${c}">${n}</button>`).join('')}</div>`;return}
+ view.innerHTML=`<h2 style="color:var(--c)">${PAGES[p][0]}</h2>`+({id:idPage,fee:feePage,routine:routinePage,att:attPage})[p]();
+ if(p==='routine')loadImages();if(p==='att')run(loadSheet)}
+
+function idPage(){return (admin?'<button data-edit="">+ নতুন স্টুডেন্ট</button>':'')+all().map(([k,s])=>`<div class="card">${pic(s)}<p><b>${esc(s.name)}</b><br>আইডি: ${esc(s.sid)}<br>ক্লাস: ${esc(s.cls)}<br>পিতা: ${esc(s.father)}<br>মোবাইল: ${esc(s.phone)}<br>ঠিকানা: ${esc(s.addr)}</p>${admin?`<button data-edit="${k}">বদলান</button><button data-del="${k}">মুছুন</button>`:''}</div>`).join('')}
+
+const WAYS=[['bkash','বিকাশ','#c2185b'],['nagad','নগদ','#e65100']];
+function feePage(){return `<div class="card"><b>সেন্ড মানি করে পেমেন্ট</b>${WAYS.map(([k,n,c])=>`<div class="m"><span style="color:${c}"><b>${n}:</b> ${esc(pay[k]||'নম্বর দেওয়া হয়নি')}</span>${pay[k]?`<button data-copy="${esc(pay[k])}" style="background:${c}">নম্বর কপি</button>`:''}</div>`).join('')}<p>বিকাশ বা নগদ অ্যাপে <b>Send Money</b> চাপুন, নম্বরটি দিন, রেফারেন্সে স্টুডেন্ট আইডি লিখুন। তারপর ট্রানজেকশন আইডি সেন্টারে জানান।</p>${admin?'<button data-pay>নম্বর যোগ করুন</button>':''}</div>`+all().map(([k,s])=>`<div class="card"><b>${esc(s.name)}</b> (${esc(s.sid)})<br>মাসিক বেতন ৳${bn(s.fee)}<br><span class="${due(s)?'red':'green'}">বকেয়া ৳${bn(due(s))}</span><details><summary>মাসের হিসাব</summary>${+s.old?`<div class="m">আগের বকেয়া ৳${bn(s.old)}<input type="checkbox" data-id="${k}" data-m="old" ${s.oldPaid?'checked':''} ${admin?'':'disabled'}></div>`:''}${[...new Set([...months(s.start),...Object.keys(s.paid)])].sort().reverse().map(m=>`<div class="m">${mName(m)}<input type="checkbox" data-id="${k}" data-m="${m}" ${s.paid[m]!=null?'checked':''} ${admin?'':'disabled'}></div>`).join('')}</details></div>`).join('')}
+
+const imgRef=(t,n)=>doc(db,'settings',`img_${t}_${encodeURIComponent(n)}`);
+function routinePage(){const label=tab==='routine'?'রুটিন':'সিট';
+ return `<div class="tabs"><button data-tab="routine" class="${tab==='routine'?'on':''}">ক্লাস রুটিন</button><button data-tab="seat" class="${tab==='seat'?'on':''}">সিট</button></div>${admin?'<div class="card"><label>ক্লাসের নাম<input id="cname"></label><label>'+label+'ের ছবি<input type="file" accept="image/*" id="upload"></label></div>':''}`+(Object.keys(classes).sort().map(n=>`<div class="card"><h3>ক্লাস: ${esc(n)}</h3><div data-img="${esc(n)}">লোড হচ্ছে…</div></div>`).join('')||'<p>এখনো কোনো ছবি দেওয়া হয়নি।</p>')}
+function loadImages(){const t=tab;view.querySelectorAll('[data-img]').forEach(el=>run(async()=>{const x=(await getDoc(imgRef(t,el.dataset.img))).data();el.innerHTML=x?.src?`<img class="full" src="${esc(x.src)}" alt="">`:'ছবি দেওয়া হয়নি'}))}
+async function upload(file){const n=$('#cname').value.trim();if(!n){$('#msg').textContent='আগে ক্লাসের নাম লিখুন, তারপর ছবি দিন।';$('#upload').value='';return}
+ const b=await createImageBitmap(file),c=document.createElement('canvas');let size=1400,src;
+ do{const k=Math.min(1,size/Math.max(b.width,b.height));c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);src=c.toDataURL('image/jpeg',.8);size*=.8}while(src.length>900000);
+ await setDoc(imgRef(tab,n),{src});const next={...classes,[n]:classes[n]||true};await setDoc(doc(db,'settings','routine'),{classes:next});classes=next;show('routine')}
+const days=()=>{const[y,m]=month.split('-').map(Number);return Array.from({length:new Date(y,m,0).getDate()},(_,i)=>String(i+1).padStart(2,'0'))};
+function attPage(){return `<label>মাস <input type="month" id="month" value="${month}"></label>${admin?'<p>ঘরে চাপলে ✅ উপস্থিত, আবার চাপলে ❌ অনুপস্থিত, আবার চাপলে খালি।</p>':''}<div class="sheet" id="sheet">লোড হচ্ছে…</div>`}
+async function loadSheet(){const m=month,ref=doc(db,'settings','att_'+m);
+ if(admin&&all().length)await setDoc(ref,{rows:Object.fromEntries(all().map(([k,s])=>[k,{n:s.name,s:s.sid,c:s.cls}]))},{merge:true});
+ const x=(await getDoc(ref)).data();if(m===month&&page==='att'){rows=x?.rows||{};drawSheet()}}
+const mark=v=>v===true?'✅':v===false?'❌':'';
+function drawSheet(){const el=$('#sheet'),top=el.scrollTop,left=el.scrollLeft,D=days();
+ el.innerHTML=`<table><tr><th>নাম</th>${D.map(x=>`<th>${bn(+x)}</th>`).join('')}<th>মোট</th></tr>${Object.entries(rows).sort((a,b)=>a[1].s.localeCompare(b[1].s,undefined,{numeric:true})).map(([k,s])=>`<tr><td>${esc(s.n)}<br><small>${esc(s.s)}, ${esc(s.c)}</small></td>${D.map(x=>`<td>${admin?`<button data-cell="${k}" data-day="${x}">${mark(s.d?.[x])||'·'}</button>`:mark(s.d?.[x])}</td>`).join('')}<td><b>${bn(Object.values(s.d||{}).filter(v=>v===true).length)}</b></td></tr>`).join('')}</table>`;
+ el.scrollTop=top;el.scrollLeft=left}
+async function toggle(b){const{cell:k,day}=b.dataset,old=rows[k].d?.[day],v=old===true?false:old===false?null:true;b.disabled=true;
+ try{await updateDoc(doc(db,'settings','att_'+month),{[`rows.${k}.d.${day}`]:v});(rows[k].d??={})[day]=v;drawSheet()}finally{b.disabled=false}}
+
+const field=(n,l,v,x='')=>`<label>${l}<input name="${n}" value="${esc(v)}" ${x}></label>`;
+function submit(save){view.querySelector('form').onsubmit=e=>{e.preventDefault();const b=e.submitter;b.disabled=true;run(async()=>{await save(Object.fromEntries(new FormData(e.target)));show(page)}).finally(()=>b.disabled=false)}}
+const end='<button>সেভ করুন</button><button type="button" data-page="">বাতিল</button></form>';
+function form(id){const s=list[id]||{start:cur,paid:{}};let photo=s.photo||'';
+ view.innerHTML=`<form class="card"><label>ছবি<input type="file" accept="image/*" id="file"></label>${id?'':field('sid','আইডি (ইংরেজি অক্ষর/সংখ্যা)','','required pattern="[A-Za-z0-9]+"')+field('pw','পাসওয়ার্ড (৬+ অক্ষর)','','required minlength="6"')}${field('name','নাম',s.name,'required')}${field('cls','ক্লাস',s.cls,'required')}${field('father','পিতার নাম',s.father)}${field('phone','মোবাইল',s.phone)}${field('addr','ঠিকানা',s.addr)}${field('fee','মাসিক বেতন',s.fee,'type="number" min="0" required')}${field('start','বেতন শুরুর মাস',s.start,'type="month" required')}${field('old','আগের বকেয়া',s.old,'type="number" min="0"')}`+end;
+ $('#file').onchange=e=>run(async()=>{const b=await createImageBitmap(e.target.files[0]),c=document.createElement('canvas');c.width=180;c.height=220;const r=Math.max(180/b.width,220/b.height);c.getContext('2d').drawImage(b,(180-b.width*r)/2,(220-b.height*r)/2,b.width*r,b.height*r);photo=c.toDataURL('image/jpeg',.75)});
+ submit(async({pw,...v})=>{let k=id;if(!k){k=(await create(auth2,mail(v.sid),pw)).user.uid;await signOut(auth2)}const data={...s,...v,photo};await setDoc(doc(db,'students',k),data);list[k]=data})}
+function payForm(){view.innerHTML=`<form class="card">${field('bkash','বিকাশ নম্বর (Send Money)',pay.bkash,'type="tel"')}${field('nagad','নগদ নম্বর (Send Money)',pay.nagad,'type="tel"')}`+end;
+ submit(async v=>{await setDoc(doc(db,'settings','pay'),v);pay=v})}
+
+view.onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset;
+ if('page'in x)show(x.page||page);else if('edit'in x)form(x.edit);else if('pay'in x)payForm();else if(x.tab){tab=x.tab;show('routine')}else if(x.cell)run(()=>toggle(b));
+ else if(x.copy)run(async()=>{await navigator.clipboard.writeText(x.copy);b.textContent='কপি হয়েছে'});
+ else if(x.del&&confirm('মুছে ফেলবেন?'))run(async()=>{await deleteDoc(doc(db,'students',x.del));delete list[x.del];show('id')})};
+view.onchange=e=>{const t=e.target;if(t.id==='month'&&t.value){month=t.value;show('att');return}
+ if(t.id==='upload'){if(t.files[0])run(()=>upload(t.files[0]));return}const{id,m}=t.dataset;if(!id)return;
+ run(async()=>{const s=structuredClone(list[id]);if(m==='old')s.oldPaid=t.checked;else if(t.checked)s.paid[m]=+s.fee;else delete s.paid[m];
+ try{await setDoc(doc(db,'students',id),s);list[id]=s}finally{show('fee')}})};
+$('#login').onsubmit=e=>{e.preventDefault();const f=e.target;run(async()=>{await signIn(auth,mail(f.id.value),f.pw.value);f.reset()})};
+$('#back').onclick=()=>show('');$('#out').onclick=()=>signOut(auth);
+run(()=>setPersistence(auth2,inMemoryPersistence));
+onAuthStateChanged(auth,u=>run(async()=>{
+ $('#login').hidden=!!u;$('#panel').hidden=!u;view.innerHTML='';list={};admin=false;pay={};classes={};month=cur;rows={};
+ if(!u)return;view.textContent='লোড হচ্ছে…';
+ admin=(await getDoc(doc(db,'admins',u.uid))).exists();
+ pay=(await getDoc(doc(db,'settings','pay'))).data()||{};
+ classes=(await getDoc(doc(db,'settings','routine'))).data()?.classes||{};
+ if(admin)(await getDocs(collection(db,'students'))).forEach(x=>list[x.id]=x.data());
+ else{const s=await getDoc(doc(db,'students',u.uid));if(s.exists())list[u.uid]=s.data()}
+ show('')}));
+</script>
+</body>
+</html>

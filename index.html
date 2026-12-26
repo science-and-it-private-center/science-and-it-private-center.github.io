@@ -73,12 +73,30 @@ function feePage(){return `<div class="card"><b>সেন্ড মানি ক
 
 const imgRef=(t,n)=>doc(db,'settings',`img_${t}_${encodeURIComponent(n)}`);
 function routinePage(){const label=tab==='routine'?'রুটিন':'সিট';
- return `<div class="tabs"><button data-tab="routine" class="${tab==='routine'?'on':''}">ক্লাস রুটিন</button><button data-tab="seat" class="${tab==='seat'?'on':''}">সিট</button></div>${admin?'<div class="card"><label>ক্লাসের নাম<input id="cname"></label><label>'+label+'ের ছবি<input type="file" accept="image/*" id="upload"></label></div>':''}`+(Object.keys(classes).sort().map(n=>`<div class="card"><h3>ক্লাস: ${esc(n)}</h3><div data-img="${esc(n)}">লোড হচ্ছে…</div></div>`).join('')||'<p>এখনো কোনো ছবি দেওয়া হয়নি।</p>')}
-function loadImages(){const t=tab;view.querySelectorAll('[data-img]').forEach(el=>run(async()=>{const x=(await getDoc(imgRef(t,el.dataset.img))).data();el.innerHTML=x?.src?`<img class="full" src="${esc(x.src)}" alt="">`:'ছবি দেওয়া হয়নি'}))}
-async function upload(file){const n=$('#cname').value.trim();if(!n){$('#msg').textContent='আগে ক্লাসের নাম লিখুন, তারপর ছবি দিন।';$('#upload').value='';return}
- const b=await createImageBitmap(file),c=document.createElement('canvas');let size=1400,src;
- do{const k=Math.min(1,size/Math.max(b.width,b.height));c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);src=c.toDataURL('image/jpeg',.8);size*=.8}while(src.length>900000);
- await setDoc(imgRef(tab,n),{src});const next={...classes,[n]:classes[n]||true};await setDoc(doc(db,'settings','routine'),{classes:next});classes=next;show('routine')}
+ return `<div class="tabs"><button data-tab="routine" class="${tab==='routine'?'on':''}">ক্লাস রুটিন</button><button data-tab="seat" class="${tab==='seat'?'on':''}">সিট</button></div>${admin?'<div class="card"><label>ক্লাসের নাম<input id="cname"></label><label>'+label+'ের ছবি বা PDF<input type="file" accept="image/*,application/pdf" id="upload"></label></div>':''}`+(Object.keys(classes).sort().map(n=>`<div class="card"><h3>ক্লাস: ${esc(n)}</h3><div data-img="${esc(n)}">লোড হচ্ছে…</div>${admin?`<button data-rm="${esc(n)}" style="background:#c62828">🗑️ ${label} মুছুন</button>`:''}</div>`).join('')||'<p>এখনো কোনো ছবি দেওয়া হয়নি।</p>')}
+const pageRef=(t,n,i)=>doc(db,'settings',`img_${t}_${encodeURIComponent(n)}`+(i>1?`~p${i}`:''));
+function loadImages(){const t=tab;view.querySelectorAll('[data-img]').forEach(el=>run(async()=>{const n=el.dataset.img,x=(await getDoc(imgRef(t,n))).data();
+ if(!x?.src){el.textContent='ছবি দেওয়া হয়নি';return}
+ const src=[x.src];for(let i=2;i<=(x.pages||1);i++){const y=(await getDoc(pageRef(t,n,i))).data();if(y)src.push(y.src)}
+ el.innerHTML=src.map(s=>`<img class="full" src="${esc(s)}" alt="">`).join('')}))}
+// draws onto a canvas and shrinks until it fits in one database document
+function pack(source,w,h){const c=document.createElement('canvas'),g=c.getContext('2d');let size=1600,out;
+ do{const k=Math.min(1,size/Math.max(w,h));c.width=w*k;c.height=h*k;g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(source,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',.8);size*=.8}while(out.length>900000);return out}
+async function pdfPages(file){const base='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/',lib=await import(base+'pdf.min.mjs');lib.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.mjs';
+ const pdf=await lib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;if(pdf.numPages>10)throw new Error('PDF সর্বোচ্চ ১০ পৃষ্ঠার হতে পারবে');
+ const out=[];for(let i=1;i<=pdf.numPages;i++){const pg=await pdf.getPage(i),base1=pg.getViewport({scale:1}),v=pg.getViewport({scale:1600/Math.max(base1.width,base1.height)}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;out.push(pack(c,c.width,c.height))}return out}
+async function upload(file){const n=$('#cname').value.trim(),t=tab;if(!n){$('#msg').textContent='আগে ক্লাসের নাম লিখুন, তারপর ফাইল দিন।';$('#upload').value='';return}
+ $('#msg').textContent='আপলোড হচ্ছে, অপেক্ষা করুন…';let src;
+ if(file.type==='application/pdf'||/\.pdf$/i.test(file.name))src=await pdfPages(file);else{const b=await createImageBitmap(file);src=[pack(b,b.width,b.height)]}
+ await removePages(t,n);
+ for(let i=src.length;i>1;i--)await setDoc(pageRef(t,n,i),{src:src[i-1]});
+ await setDoc(imgRef(t,n),{src:src[0],pages:src.length});
+ const next={...classes,[n]:true};await setDoc(doc(db,'settings','routine'),{classes:next});classes=next;$('#msg').textContent='';show('routine')}
+async function removePages(t,n){const x=(await getDoc(imgRef(t,n))).data();for(let i=2;i<=(x?.pages||1);i++)await deleteDoc(pageRef(t,n,i));if(x)await deleteDoc(imgRef(t,n))}
+async function removeClass(n){const t=tab;await removePages(t,n);
+ // keep the class listed while its other tab still has a picture
+ if(!(await getDoc(imgRef(t==='routine'?'seat':'routine',n))).exists()){const next={...classes};delete next[n];await setDoc(doc(db,'settings','routine'),{classes:next});classes=next}
+ show('routine')}
 const days=()=>{const[y,m]=month.split('-').map(Number);return Array.from({length:new Date(y,m,0).getDate()},(_,i)=>String(i+1).padStart(2,'0'))};
 function attPage(){return `<label>মাস <input type="month" id="month" value="${month}"></label>${admin?'<p>ঘরে চাপলে ✅ উপস্থিত, আবার চাপলে ❌ অনুপস্থিত, আবার চাপলে খালি।</p>':''}<div class="sheet" id="sheet">লোড হচ্ছে…</div>`}
 async function loadSheet(){const m=month,ref=doc(db,'settings','att_'+m);
@@ -117,7 +135,7 @@ function payForm(){view.innerHTML=`<form class="card">${field('bkash','বিক
  submit(async v=>{await setDoc(doc(db,'settings','pay'),v);pay=v})}
 
 view.onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset;
- if('page'in x)show(x.page||page);else if(x.go){tab=x.go;show('routine')}else if('pin'in x)pinForm();else if(x.ok)run(()=>decide(x.ok,'ok'));else if(x.no)run(()=>decide(x.no,'no'));else if('edit'in x)form(x.edit);else if('pay'in x)payForm();else if(x.tab){tab=x.tab;show('routine')}else if(x.cell)run(()=>toggle(b));
+ if('page'in x)show(x.page||page);else if('rm'in x){if(confirm('মুছে ফেলবেন?'))run(()=>removeClass(x.rm))}else if(x.go){tab=x.go;show('routine')}else if('pin'in x)pinForm();else if(x.ok)run(()=>decide(x.ok,'ok'));else if(x.no)run(()=>decide(x.no,'no'));else if('edit'in x)form(x.edit);else if('pay'in x)payForm();else if(x.tab){tab=x.tab;show('routine')}else if(x.cell)run(()=>toggle(b));
  else if(x.copy)run(async()=>{await navigator.clipboard.writeText(x.copy);b.textContent='কপি হয়েছে'});
  else if(x.del&&confirm('মুছে ফেলবেন?'))run(async()=>{await deleteDoc(doc(db,'students',x.del));delete list[x.del];show('id')})};
 view.onchange=e=>{const t=e.target;if(t.id==='month'&&t.value){month=t.value;show('att');return}

@@ -32,10 +32,14 @@ input[type=checkbox]{width:26px;height:26px}.pre{white-space:pre-wrap}
 #set{width:100%;background:#37474f;padding:16px;margin:12px 0 0;border-radius:14px;font-weight:700}
 .menu button{display:block;width:100%;margin:8px 0;padding:16px}select{width:100%}
 #login input{font-size:1.3rem;padding:14px}#login button{width:100%;padding:14px}
+:root{color-scheme:light}body{background:linear-gradient(160deg,#ffd6f3,#d9ccff 35%,#c4e7ff 68%,#d2fbe9);background-attachment:fixed;min-height:100vh}
+header{background:linear-gradient(120deg,#7b5cd6,#d6609f,#3f9fd8)}.nav{background:none}
+.card{background:#ffffffd9;backdrop-filter:blur(6px)}#grid button{box-shadow:0 8px 20px #5b3ea655;border-radius:26px}
+#lang{background:#ffffff33;border:1px solid #fff;margin-top:8px;padding:4px 16px;border-radius:20px}
 </style>
 </head>
 <body>
-<header><h1>Science and IT Private Center</h1><div>সায়েন্স এন্ড আইটি প্রাইভেট সেন্টার</div></header>
+<header><h1>Science and IT Private Center</h1><div>সায়েন্স এন্ড আইটি প্রাইভেট সেন্টার</div><button id="lang" type="button">English</button></header>
 <main>
 <p id="msg" class="red"></p>
 <form id="login" class="card"><h2>লগইন</h2><label>আইডি নম্বর (অ্যাডমিন হলে ইমেইল)<input name="id" required></label><label>পিন<input name="pw" type="password" inputmode="numeric" required></label><button>প্রবেশ করুন</button></form>
@@ -47,13 +51,23 @@ import{getAuth,signInWithEmailAndPassword as signIn,createUserWithEmailAndPasswo
 import{getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const config={apiKey:"AIzaSyDq3HEv8VEu79e4vbHbacAhjJjJViHBYwQ",authDomain:"science-and-it-private-center.firebaseapp.com",projectId:"science-and-it-private-center",appId:"1:608737026201:web:66ea701d0c9bc28499d808"};
 const app=initializeApp(config),auth=getAuth(app),db=getFirestore(app),auth2=getAuth(initializeApp(config,'maker'));
+let lang='bn';try{lang=localStorage.getItem('lang')||'bn'}catch{}
+const L=lang==='en'?'en-GB':'bn-BD';
+const EN=`লগইন|Login;আইডি নম্বর (অ্যাডমিন হলে ইমেইল)|ID number (admin: email);পিন|PIN;প্রবেশ করুন|Sign in;ব্যাক|Back;হোম|Home;লগআউট|Log out;স্টুডেন্ট আইডি|Student ID;উপস্থিতি|Attendance;রুটিন ও সিট|Routine & Seats;পেমেন্ট|Payment;সেটিংস (অ্যাডমিন)|Settings (Admin);সেটিংস|Settings;নতুন স্টুডেন্ট|New student;স্টুডেন্ট বদলান বা মুছুন|Edit or delete students;রুটিনের ছবি বা PDF|Routine image or PDF;সিটের ছবি বা PDF|Seat image or PDF;রুটিনের ছবি|Routine image;সিটের ছবি|Seat image;বিকাশ / নগদ নম্বর|bKash / Nagad numbers;নিজের পিন বদলান|Change my PIN;নতুন ৬ সংখ্যার পিন|New 6-digit PIN;পিন বদলে গেছে|PIN changed;ছবি|Photo;আইডি|ID;পিন (৬ সংখ্যা)|PIN (6 digits);ক্লাসের নাম|Class name;ক্লাস রুটিন|Class routine;ক্লাস|Class;সিট মুছুন|Delete seat plan;রুটিন মুছুন|Delete routine;সিট|Seats;নাম|Name;পিতার নাম|Father's name;মোবাইল|Mobile;ঠিকানা|Address;মাসিক বেতন|Monthly fee;বেতন শুরুর মাস|Fee start month;আগের বকেয়া|Previous due;বকেয়া|Due;মাসের হিসাব|Monthly record;সেভ করুন|Save;বাতিল|Cancel;বদলান|Edit;মুছুন|Delete;মুছে ফেলবেন?|Delete this?;লোড হচ্ছে…|Loading…;ছবি দেওয়া হয়নি|No image yet;এখনো কোনো ছবি দেওয়া হয়নি।|Nothing added yet.;মাস|Month;মোট|Total;ঘরে চাপলে|Tap a cell:;উপস্থিত, আবার চাপলে|present, tap again:;অনুপস্থিত, আবার চাপলে খালি।|absent, again: blank.;সেন্ড মানি করে পেমেন্ট|Pay by Send Money;বিকাশ|bKash;নগদ|Nagad;নম্বর দেওয়া হয়নি|No number yet;নম্বর কপি|Copy number;কপি হয়েছে|Copied;বা|or;অ্যাপে|app, tap;চাপুন, নম্বরটি দিন, রেফারেন্সে স্টুডেন্ট আইডি লিখুন। তারপর ট্রানজেকশন আইডি সেন্টারে জানান।|enter the number, put the student ID as reference, then submit the transaction ID.;নম্বর যোগ করুন|Add numbers;টাকা পাঠানোর পর তথ্য জমা দিন|Submit details after sending;মাধ্যম|Method;কোন মাস|Which month;যে নম্বর থেকে পাঠিয়েছেন|Sender number;ট্রানজেকশন আইডি|Transaction ID;পেমেন্টের স্ক্রিনশট|Payment screenshot;জমা দিন|Submit;ট্রানজেকশন|Transactions;স্ক্রিনশট দেখুন|View screenshot;কোনো জমা নেই।|No submissions.;যাচাই বাকি|Pending;গৃহীত|Accepted;গ্রহণ|Accept;জমা হয়েছে। অ্যাডমিন যাচাই করবেন।|Submitted. The admin will verify.;স্টুডেন্ট লগইন করলে এখানে ট্রানজেকশন আইডি ও স্ক্রিনশট জমার ঘর দেখবে। জমাগুলো নিচে আসবে।|Students see the transaction and screenshot form here. Submissions appear below.;কাজটি হয়নি|Failed`.split(';').map(x=>x.split('|')).sort((a,b)=>b[0].length-a[0].length)
+ .map(([b,e])=>[new RegExp('(?<![\\u0981-\\u09E3])'+b.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\u0981-\\u09E3])','g'),e]);
+const tr=t=>lang==='en'?EN.reduce((s,[re,e])=>s.replace(re,e),t):t;
+function translate(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);for(let n=root.nodeType===3?root:w.nextNode();n;n=w.nextNode()){if(n.parentElement?.closest('script,style,textarea,.pre,#lang,td:first-child'))continue;const v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}}
+if(lang==='en'){translate(document.body);new MutationObserver(m=>m.forEach(x=>x.addedNodes.forEach(translate))).observe(document.body,{childList:true,subtree:true});
+ const a=window.alert.bind(window),c=window.confirm.bind(window);window.alert=m=>a(tr(m));window.confirm=m=>c(tr(m))}
+document.querySelector('#lang').textContent=lang==='en'?'বাংলা':'English';
+document.querySelector('#lang').onclick=()=>{try{localStorage.setItem('lang',lang==='en'?'bn':'en')}catch{}location.reload()};
 const $=s=>document.querySelector(s),view=$('#view');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
-const bn=n=>Number(n||0).toLocaleString('bn-BD');
+const bn=n=>Number(n||0).toLocaleString(L);
 const mail=v=>v.includes('@')?v.trim():v.trim().toLowerCase()+'@student.sic.local';
 const d=new Date(),today=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),cur=today.slice(0,7);
-const mName=m=>new Date(m+'-15').toLocaleDateString('bn-BD',{month:'long',year:'numeric'});
-const dName=x=>new Date(x+'T12:00').toLocaleDateString('bn-BD',{day:'numeric',month:'long'});
+const mName=m=>new Date(m+'-15').toLocaleDateString(L,{month:'long',year:'numeric'});
+const dName=x=>new Date(x+'T12:00').toLocaleDateString(L,{day:'numeric',month:'long'});
 let admin=false,list={},pay={},classes={},month=cur,page='',tab='routine',rows={};
 function months(a){const r=[];let[y,m]=a.split('-').map(Number);for(;;){const k=y+'-'+String(m).padStart(2,'0');if(k>cur||r.length>240)return r;r.push(k);if(++m>12){m=1;y++}}}
 const due=s=>(s.oldPaid?0:+s.old||0)+months(s.start).filter(m=>s.paid[m]==null).length*s.fee;
@@ -64,12 +78,12 @@ const PAGES={id:['🪪 স্টুডেন্ট আইডি','#1565c0'],att:
 function show(p){page=p;document.body.style.setProperty('--c',PAGES[p]?.[1]||'#3949ab');
  if(!p){view.innerHTML=`<div id="grid">${Object.entries(PAGES).filter(([k])=>k!=='set').map(([k,[n,c]])=>`<button data-page="${k}" style="background:${c}">${n}</button>`).join('')}</div>${admin?'<button id="set" data-page="set">⚙️ সেটিংস (অ্যাডমিন)</button>':''}`;return}
  view.innerHTML=`<h2 style="color:var(--c)">${PAGES[p][0]}</h2>`+({id:idPage,fee:feePage,routine:routinePage,att:attPage,set:setPage})[p]();
- if(p==='routine')loadImages();if(p==='att')run(loadSheet);if(p==='fee')run(loadPays)}
+ if(p==='routine')loadImages();if(p==='att')run(loadSheet);else if(admin)run(saveRoster);if(p==='fee')run(loadPays)}
 
 function idPage(){return (admin?'<button data-edit="">+ নতুন স্টুডেন্ট</button>':'')+all().map(([k,s])=>`<div class="card">${pic(s)}<p><b>${esc(s.name)}</b><br>আইডি: ${esc(s.sid)}<br>ক্লাস: ${esc(s.cls)}<br>পিতা: ${esc(s.father)}<br>মোবাইল: ${esc(s.phone)}<br>ঠিকানা: ${esc(s.addr)}</p>${admin?`<button data-edit="${k}">বদলান</button><button data-del="${k}">মুছুন</button>`:''}</div>`).join('')}
 
 const WAYS=[['bkash','বিকাশ','#c2185b'],['nagad','নগদ','#e65100']];
-function feePage(){return `<div class="card"><b>সেন্ড মানি করে পেমেন্ট</b>${WAYS.map(([k,n,c])=>`<div class="m"><span style="color:${c}"><b>${n}:</b> ${esc(pay[k]||'নম্বর দেওয়া হয়নি')}</span>${pay[k]?`<button data-copy="${esc(pay[k])}" style="background:${c}">নম্বর কপি</button>`:''}</div>`).join('')}<p>বিকাশ বা নগদ অ্যাপে <b>Send Money</b> চাপুন, নম্বরটি দিন, রেফারেন্সে স্টুডেন্ট আইডি লিখুন। তারপর ট্রানজেকশন আইডি সেন্টারে জানান।</p>${admin?'<button data-pay>নম্বর যোগ করুন</button>':''}</div>`+all().map(([k,s])=>`<div class="card"><b>${esc(s.name)}</b> (${esc(s.sid)})<br>মাসিক বেতন ৳${bn(s.fee)}<br><span class="${due(s)?'red':'green'}">বকেয়া ৳${bn(due(s))}</span><details><summary>মাসের হিসাব</summary>${+s.old?`<div class="m">আগের বকেয়া ৳${bn(s.old)}<input type="checkbox" data-id="${k}" data-m="old" ${s.oldPaid?'checked':''} ${admin?'':'disabled'}></div>`:''}${[...new Set([...months(s.start),...Object.keys(s.paid)])].sort().reverse().map(m=>`<div class="m">${mName(m)}<input type="checkbox" data-id="${k}" data-m="${m}" ${s.paid[m]!=null?'checked':''} ${admin?'':'disabled'}></div>`).join('')}</details></div>`).join('')+(admin?'':Object.entries(list).map(([k,s])=>payRequest(k,s)).join(''))+'<h3>ট্রানজেকশন</h3><div id="pays">লোড হচ্ছে…</div>'}
+function feePage(){return `<div class="card"><b>সেন্ড মানি করে পেমেন্ট</b>${WAYS.map(([k,n,c])=>`<div class="m"><span style="color:${c}"><b>${n}:</b> ${esc(pay[k]||'নম্বর দেওয়া হয়নি')}</span>${pay[k]?`<button data-copy="${esc(pay[k])}" style="background:${c}">নম্বর কপি</button>`:''}</div>`).join('')}<p>বিকাশ বা নগদ অ্যাপে <b>Send Money</b> চাপুন, নম্বরটি দিন, রেফারেন্সে স্টুডেন্ট আইডি লিখুন। তারপর ট্রানজেকশন আইডি সেন্টারে জানান।</p>${admin?'<button data-pay>নম্বর যোগ করুন</button>':''}</div>`+all().map(([k,s])=>`<div class="card"><b>${esc(s.name)}</b> (${esc(s.sid)})<br>মাসিক বেতন ৳${bn(s.fee)}<br><span class="${due(s)?'red':'green'}">বকেয়া ৳${bn(due(s))}</span><details><summary>মাসের হিসাব</summary>${+s.old?`<div class="m">আগের বকেয়া ৳${bn(s.old)}<input type="checkbox" data-id="${k}" data-m="old" ${s.oldPaid?'checked':''} ${admin?'':'disabled'}></div>`:''}${[...new Set([...months(s.start),...Object.keys(s.paid)])].sort().reverse().map(m=>`<div class="m">${mName(m)}<input type="checkbox" data-id="${k}" data-m="${m}" ${s.paid[m]!=null?'checked':''} ${admin?'':'disabled'}></div>`).join('')}</details></div>`).join('')+(admin?'<div class="card">স্টুডেন্ট লগইন করলে এখানে ট্রানজেকশন আইডি ও স্ক্রিনশট জমার ঘর দেখবে। জমাগুলো নিচে আসবে।</div>':Object.entries(list).map(([k,s])=>payRequest(k,s)).join(''))+'<h3>ট্রানজেকশন</h3><div id="pays">লোড হচ্ছে…</div>'}
 
 const imgRef=(t,n)=>doc(db,'settings',`img_${t}_${encodeURIComponent(n)}`);
 function routinePage(){const label=tab==='routine'?'রুটিন':'সিট';
@@ -99,28 +113,30 @@ async function removeClass(n){const t=tab;await removePages(t,n);
  show('routine')}
 const days=()=>{const[y,m]=month.split('-').map(Number);return Array.from({length:new Date(y,m,0).getDate()},(_,i)=>String(i+1).padStart(2,'0'))};
 function attPage(){return `<label>মাস <input type="month" id="month" value="${month}"></label>${admin?'<p>ঘরে চাপলে ✅ উপস্থিত, আবার চাপলে ❌ অনুপস্থিত, আবার চাপলে খালি।</p>':''}<div class="sheet" id="sheet">লোড হচ্ছে…</div>`}
-async function loadSheet(){const m=month,ref=doc(db,'settings','att_'+m);
- if(admin&&all().length)await setDoc(ref,{rows:Object.fromEntries(all().map(([k,s])=>[k,{n:s.name,s:s.sid,c:s.cls}]))},{merge:true});
- const x=(await getDoc(ref)).data();if(m===month&&page==='att'){rows=x?.rows||{};drawSheet()}}
+const saveRoster=()=>setDoc(doc(db,'settings','roster'),{students:Object.fromEntries(all().map(([k,s])=>[k,{n:s.name,s:s.sid,c:s.cls}]))});
+async function loadSheet(){const m=month;if(admin)await saveRoster();
+ const roster=(await getDoc(doc(db,'settings','roster'))).data()?.students||{},x=(await getDoc(doc(db,'settings','att_'+m))).data();
+ if(m===month&&page==='att'){rows=Object.fromEntries(Object.entries(roster).map(([k,s])=>[k,{...s,d:x?.rows?.[k]?.d||{}}]));drawSheet()}}
 const mark=v=>v===true?'✅':v===false?'❌':'';
 function drawSheet(){const el=$('#sheet'),top=el.scrollTop,left=el.scrollLeft,D=days();
  el.innerHTML=`<table><tr><th>নাম</th>${D.map(x=>`<th>${bn(+x)}</th>`).join('')}<th>মোট</th></tr>${Object.entries(rows).sort((a,b)=>a[1].s.localeCompare(b[1].s,undefined,{numeric:true})).map(([k,s])=>`<tr><td>${esc(s.n)}<br><small>${esc(s.s)}, ${esc(s.c)}</small></td>${D.map(x=>`<td>${admin?`<button data-cell="${k}" data-day="${x}">${mark(s.d?.[x])||'·'}</button>`:mark(s.d?.[x])}</td>`).join('')}<td><b>${bn(Object.values(s.d||{}).filter(v=>v===true).length)}</b></td></tr>`).join('')}</table>`;
  el.scrollTop=top;el.scrollLeft=left}
 async function toggle(b){const{cell:k,day}=b.dataset,old=rows[k].d?.[day],v=old===true?false:old===false?null:true;b.disabled=true;
- try{await updateDoc(doc(db,'settings','att_'+month),{[`rows.${k}.d.${day}`]:v});(rows[k].d??={})[day]=v;drawSheet()}finally{b.disabled=false}}
+ try{await setDoc(doc(db,'settings','att_'+month),{rows:{[k]:{d:{[day]:v}}}},{merge:true});(rows[k].d??={})[day]=v;drawSheet()}finally{b.disabled=false}}
 
 function setPage(){return `<div class="card menu"><button data-edit="">➕ নতুন স্টুডেন্ট</button><button data-page="id">🪪 স্টুডেন্ট বদলান বা মুছুন</button><button data-go="routine">📅 রুটিনের ছবি</button><button data-go="seat">🪑 সিটের ছবি</button><button data-pay>💳 বিকাশ / নগদ নম্বর</button><button data-pin>🔒 নিজের পিন বদলান</button></div>`}
 function pinForm(){view.innerHTML=`<form class="card">${field('pin','নতুন ৬ সংখ্যার পিন','','type="password" inputmode="numeric" pattern="[0-9]{6}" required')}`+end;
  submit(async({pin})=>{await updatePassword(auth.currentUser,pin);alert('পিন বদলে গেছে')})}
 const STATE={pending:'⏳ যাচাই বাকি',ok:'✅ গৃহীত',no:'❌ বাতিল'};
 let pays={};
-function payRequest(k,s){const open=months(s.start).filter(m=>s.paid[m]==null);if(!open.length)return '<div class="card green">কোনো মাসের বেতন বাকি নেই।</div>';
- return `<form class="card" id="trx"><b>টাকা পাঠানোর পর তথ্য জমা দিন</b><label>মাধ্যম<select name="way"><option>বিকাশ</option><option>নগদ</option></select></label><label>কোন মাস<select name="month">${open.map(m=>`<option value="${m}">${mName(m)} (৳${bn(s.fee)})</option>`).join('')}</select></label>${field('from','যে নম্বর থেকে পাঠিয়েছেন','','type="tel" required')}${field('trx','ট্রানজেকশন আইডি','','required pattern="[A-Za-z0-9]{6,20}"')}<button>জমা দিন</button></form>`}
+function payRequest(k,s){let open=months(s.start).filter(m=>s.paid[m]==null);if(!open.length)open=[cur];
+ return `<form class="card" id="trx"><b>টাকা পাঠানোর পর তথ্য জমা দিন</b><label>মাধ্যম<select name="way"><option value="বিকাশ">বিকাশ</option><option value="নগদ">নগদ</option></select></label><label>কোন মাস<select name="month">${open.map(m=>`<option value="${m}">${mName(m)} (৳${bn(s.fee)})</option>`).join('')}</select></label>${field('from','যে নম্বর থেকে পাঠিয়েছেন','','type="tel" required')}${field('trx','ট্রানজেকশন আইডি','','required pattern="[A-Za-z0-9]{6,20}"')}<label>পেমেন্টের স্ক্রিনশট<input type="file" name="shot" accept="image/*" required></label><button>জমা দিন</button></form>`}
 async function loadPays(){const c=collection(db,'payments'),q=await getDocs(admin?c:query(c,where('uid','==',auth.currentUser.uid)));pays={};q.forEach(x=>pays[x.id]=x.data());
  if(page!=='fee')return;
- $('#pays').innerHTML=Object.entries(pays).sort((a,b)=>b[1].at-a[1].at).map(([id,x])=>`<div class="card"><b>${esc(list[x.uid]?.name||x.name)}</b>, ${mName(x.month)}, ৳${bn(x.amount)}<br>${esc(x.way)}: ${esc(x.from)}<br>TrxID: <b>${esc(id)}</b><br>${STATE[x.status]||''}${admin&&x.status==='pending'?`<br><button data-ok="${esc(id)}" style="background:#2e7d32">গ্রহণ</button><button data-no="${esc(id)}" style="background:#c62828">বাতিল</button>`:''}</div>`).join('')||'<p>কোনো জমা নেই।</p>'}
-async function sendTrx(f){const{way,month,from,trx}=Object.fromEntries(new FormData(f)),uid=auth.currentUser.uid,s=list[uid];
- await setDoc(doc(db,'payments',trx.toUpperCase()),{uid,name:s.name,way,month,from,amount:+s.fee,status:'pending',at:Date.now()});alert('জমা হয়েছে। অ্যাডমিন যাচাই করবেন।');show('fee')}
+ $('#pays').innerHTML=Object.entries(pays).sort((a,b)=>b[1].at-a[1].at).map(([id,x])=>`<div class="card"><b>${esc(list[x.uid]?.name||x.name)}</b>, ${mName(x.month)}, ৳${bn(x.amount)}<br>${esc(x.way)}: ${esc(x.from)}<br>TrxID: <b>${esc(id)}</b><br>${x.shot?`<details><summary>স্ক্রিনশট দেখুন</summary><img class="full" src="${esc(x.shot)}" alt=""></details>`:''}${STATE[x.status]||''}${admin&&x.status==='pending'?`<br><button data-ok="${esc(id)}" style="background:#2e7d32">গ্রহণ</button><button data-no="${esc(id)}" style="background:#c62828">বাতিল</button>`:''}</div>`).join('')||'<p>কোনো জমা নেই।</p>'}
+async function sendTrx(f){const{way,month,from,trx,shot}=Object.fromEntries(new FormData(f)),uid=auth.currentUser.uid,s=list[uid];
+ const img=await createImageBitmap(shot);
+ await setDoc(doc(db,'payments',trx.toUpperCase()),{shot:pack(img,img.width,img.height),uid,name:s.name,way,month,from,amount:+s.fee,status:'pending',at:Date.now()});alert('জমা হয়েছে। অ্যাডমিন যাচাই করবেন।');show('fee')}
 async function decide(id,status){const x=pays[id],s=list[x.uid];
  if(status==='ok'){if(!s)throw new Error('স্টুডেন্ট পাওয়া যায়নি');const next={...s,paid:{...s.paid,[x.month]:x.amount}};await setDoc(doc(db,'students',x.uid),next);list[x.uid]=next}
  await updateDoc(doc(db,'payments',id),{status});show('fee')}

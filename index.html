@@ -2,98 +2,97 @@
 <html lang="bn">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>সায়েন্স এন্ড আইটি প্রাইভেট সেন্টার</title>
-<meta name="description" content="সায়েন্স এন্ড আইটি প্রাইভেট সেন্টার: কোর্স, যোগাযোগ ও স্টুডেন্ট লগইন।">
+<title>Science and IT Private Center | সায়েন্স এন্ড আইটি প্রাইভেট সেন্টার</title>
+<meta name="description" content="Science and IT Private Center (সায়েন্স এন্ড আইটি প্রাইভেট সেন্টার): স্টুডেন্ট লগইন, রুটিন, বেতন ও উপস্থিতি।">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-body{margin:0;font:16px/1.6 "Hind Siliguri",sans-serif;background:#eef3f6;color:#14252f}
-header{background:#0b4f6c;color:#fff;text-align:center;padding:24px 12px}h1{margin:0}
-main{max-width:720px;margin:auto;padding:14px}
-section,.card{background:#fff;border-radius:8px;padding:14px;margin-bottom:12px}
-input,textarea,button{font:inherit;padding:8px;border:1px solid #cbd8df;border-radius:6px;box-sizing:border-box}
-label{display:block;margin-bottom:8px}label input:not([type=checkbox]),textarea{width:100%}
-button{background:#0b4f6c;color:#fff;cursor:pointer;margin:4px 4px 4px 0}
-img{width:90px;height:110px;object-fit:cover;border-radius:4px}
-.m{display:flex;justify-content:space-between;border-bottom:1px solid #cbd8df;padding:6px 0}
-input[type=checkbox]{width:24px;height:24px}.due{color:#b3261e;font-weight:700}.pre{white-space:pre-line}[hidden]{display:none}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 "Hind Siliguri",sans-serif;background:#eef1fb;color:#1b2140;--c:#3949ab}
+header{background:linear-gradient(120deg,#1a237e,#00838f);color:#fff;text-align:center;padding:26px 12px}h1{margin:0;font-size:1.45rem}
+main{max-width:620px;margin:auto;padding:14px}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;border-top:5px solid var(--c);box-shadow:0 2px 8px #0002}
+#grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#grid button{height:140px;margin:0;border-radius:18px;font-size:1.1rem;font-weight:700}
+input,textarea,select,button{font:inherit;padding:9px;border:1px solid #c5cae9;border-radius:8px}
+label{display:block;margin-bottom:8px}label input,textarea{width:100%}
+button{background:var(--c);color:#fff;border:0;cursor:pointer;margin:3px}
+.m{display:flex;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid #e0e3f5;padding:7px 0}
+img{width:64px;height:78px;object-fit:cover;border-radius:8px}
+input[type=checkbox]{width:26px;height:26px}.pre{white-space:pre-wrap}
+.red{color:#c62828;font-weight:700}.green{color:#2e7d32;font-weight:700}[hidden]{display:none!important}
 </style>
 </head>
 <body>
-<header><h1>সায়েন্স এন্ড আইটি প্রাইভেট সেন্টার</h1></header>
+<header><h1>Science and IT Private Center</h1><div>সায়েন্স এন্ড আইটি প্রাইভেট সেন্টার</div></header>
 <main>
-<p id="msg" class="due"></p>
-<div id="home">
-<section><h2>আমাদের কোর্স</h2><p id="courses" class="pre">শীঘ্রই জানানো হবে</p><h2>যোগাযোগ</h2><p id="contact" class="pre">শীঘ্রই জানানো হবে</p></section>
-<section><h2>লগইন</h2><form id="login"><label>স্টুডেন্ট আইডি (অ্যাডমিন হলে ইমেইল)<input name="id" required></label><label>পাসওয়ার্ড<input name="pw" type="password" required></label><button>প্রবেশ করুন</button></form></section>
-</div>
-<div id="panel" hidden><button id="out">লগআউট</button><div id="view"></div></div>
+<p id="msg" class="red"></p>
+<form id="login" class="card"><h2>লগইন</h2><label>স্টুডেন্ট আইডি / অ্যাডমিন ইমেইল<input name="id" required></label><label>পাসওয়ার্ড<input name="pw" type="password" required></label><button>প্রবেশ করুন</button></form>
+<div id="panel" hidden><button id="back">← মূল পাতা</button><button id="out">লগআউট</button><div id="view"></div></div>
 </main>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getAuth,signInWithEmailAndPassword as signIn,createUserWithEmailAndPassword as create,signOut,onAuthStateChanged,inMemoryPersistence,setPersistence}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import{getFirestore,doc,getDoc,getDocs,setDoc,deleteDoc,collection}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-// এখানে Firebase থেকে পাওয়া নিজের config বসান
+import{getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const config={apiKey:"AIzaSyDq3HEv8VEu79e4vbHbacAhjJjJViHBYwQ",authDomain:"science-and-it-private-center.firebaseapp.com",projectId:"science-and-it-private-center",appId:"1:608737026201:web:66ea701d0c9bc28499d808"};
-
-const app=initializeApp(config),auth=getAuth(app),db=getFirestore(app);
-// আলাদা সেশন, যাতে স্টুডেন্ট অ্যাকাউন্ট খুললে অ্যাডমিন লগআউট না হয়
-const auth2=getAuth(initializeApp(config,'maker'));
+const app=initializeApp(config),auth=getAuth(app),db=getFirestore(app),auth2=getAuth(initializeApp(config,'maker'));
 const $=s=>document.querySelector(s),view=$('#view');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const bn=n=>Number(n||0).toLocaleString('bn-BD');
-const mail=id=>id.includes('@')?id:id.trim().toLowerCase()+'@student.sic.local';
-const d=new Date(),cur=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+const mail=v=>v.includes('@')?v.trim():v.trim().toLowerCase()+'@student.sic.local';
+const d=new Date(),today=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),cur=today.slice(0,7);
 const mName=m=>new Date(m+'-15').toLocaleDateString('bn-BD',{month:'long',year:'numeric'});
-let admin=false,list={},pay={},info={};
+const dName=x=>new Date(x+'T12:00').toLocaleDateString('bn-BD',{day:'numeric',month:'long'});
+let admin=false,list={},pay={},classes={},date=today,page='';
 function months(a){const r=[];let[y,m]=a.split('-').map(Number);for(;;){const k=y+'-'+String(m).padStart(2,'0');if(k>cur||r.length>240)return r;r.push(k);if(++m>12){m=1;y++}}}
 const due=s=>(s.oldPaid?0:+s.old||0)+months(s.start).filter(m=>s.paid[m]==null).length*s.fee;
 const run=async f=>{$('#msg').textContent='';try{await f()}catch(e){console.error(e);$('#msg').textContent='কাজটি হয়নি: '+(e.code||e.message)}};
+const all=()=>Object.entries(list).sort((a,b)=>a[1].sid.localeCompare(b[1].sid,undefined,{numeric:true}));
+const pic=s=>s.photo?`<img src="${esc(s.photo)}" alt="">`:'';
+const PAGES={id:['স্টুডেন্ট আইডি','#1565c0'],fee:['বেতন ও পেমেন্ট','#2e7d32'],routine:['রুটিন ও সিট','#e65100'],att:['উপস্থিতি','#6a1b9a']};
 
-function card(id){const s=list[id],dis=admin?'':'disabled';
- const all=[...new Set([...months(s.start),...Object.keys(s.paid)])].sort().reverse();
- return `<div class="card">${s.photo?`<img src="${esc(s.photo)}" alt="">`:''}<p><b>${esc(s.name)}</b><br>আইডি: ${esc(s.sid)}<br>শ্রেণি: ${esc(s.cls)}<br>পিতা: ${esc(s.father)}<br>মোবাইল: ${esc(s.phone)}<br>ঠিকানা: ${esc(s.addr)}<br>মাসিক বেতন: ৳${bn(s.fee)}<br><span class="due">মোট বাকি: ৳${bn(due(s))}</span></p>
- ${+s.old?`<div class="m">আগের বকেয়া ৳${bn(s.old)}<input type="checkbox" data-id="${id}" data-m="old" ${s.oldPaid?'checked':''} ${dis}></div>`:''}
- ${all.map(m=>`<div class="m">${mName(m)} (পরিশোধ)<input type="checkbox" data-id="${id}" data-m="${m}" ${s.paid[m]!=null?'checked':''} ${dis}></div>`).join('')}
- <h3>পেমেন্ট</h3><p class="pre">${esc(pay.text||'তথ্য এখনো দেওয়া হয়নি')}</p>${admin?`<button data-edit="${id}">তথ্য বদলান</button><button data-del="${id}">মুছুন</button><button data-back>ফিরে যান</button>`:''}</div>`}
+function show(p){page=p;document.body.style.setProperty('--c',PAGES[p]?.[1]||'#3949ab');$('#back').hidden=!p;
+ if(!p){view.innerHTML=`<div id="grid">${Object.entries(PAGES).map(([k,[n,c]])=>`<button data-page="${k}" style="background:${c}">${n}</button>`).join('')}</div>`;return}
+ view.innerHTML=`<h2 style="color:var(--c)">${PAGES[p][0]}</h2>`+({id:idPage,fee:feePage,routine:routinePage,att:attPage})[p]()}
 
-function home(){view.innerHTML=`<button data-edit="">নতুন স্টুডেন্ট</button><button data-site>হোম পেজ ও পেমেন্ট তথ্য</button>`+Object.entries(list).sort((a,b)=>a[1].sid.localeCompare(b[1].sid,undefined,{numeric:true})).map(([id,s])=>`<div class="card m"><button data-open="${id}">${esc(s.name)} (${esc(s.sid)})</button><span class="due">বাকি ৳${bn(due(s))}</span></div>`).join('')}
+function idPage(){return (admin?'<button data-edit="">+ নতুন স্টুডেন্ট</button>':'')+all().map(([k,s])=>`<div class="card">${pic(s)}<p><b>${esc(s.name)}</b><br>আইডি: ${esc(s.sid)}<br>ক্লাস: ${esc(s.cls)}<br>পিতা: ${esc(s.father)}<br>মোবাইল: ${esc(s.phone)}<br>ঠিকানা: ${esc(s.addr)}</p>${admin?`<button data-edit="${k}">বদলান</button><button data-del="${k}">মুছুন</button>`:''}</div>`).join('')}
 
-const field=(n,l,v,extra='')=>`<label>${l}<input name="${n}" value="${esc(v)}" ${extra}></label>`;
+function feePage(){return `<div class="card"><b>পেমেন্টের নিয়ম</b><p class="pre">${esc(pay.text||'এখনো দেওয়া হয়নি')}</p>${admin?'<button data-pay>নিয়ম ও নম্বর লিখুন</button>':''}</div>`+all().map(([k,s])=>`<div class="card"><b>${esc(s.name)}</b> (${esc(s.sid)})<br>মাসিক বেতন ৳${bn(s.fee)}<br><span class="${due(s)?'red':'green'}">বকেয়া ৳${bn(due(s))}</span><details><summary>মাসের হিসাব</summary>${+s.old?`<div class="m">আগের বকেয়া ৳${bn(s.old)}<input type="checkbox" data-id="${k}" data-m="old" ${s.oldPaid?'checked':''} ${admin?'':'disabled'}></div>`:''}${[...new Set([...months(s.start),...Object.keys(s.paid)])].sort().reverse().map(m=>`<div class="m">${mName(m)}<input type="checkbox" data-id="${k}" data-m="${m}" ${s.paid[m]!=null?'checked':''} ${admin?'':'disabled'}></div>`).join('')}</details></div>`).join('')}
+
+function routinePage(){return (admin?'<button data-class="">+ ক্লাস যোগ করুন</button>':'')+(Object.entries(classes).sort().map(([n,c])=>`<div class="card"><h3>ক্লাস: ${esc(n)}</h3><b>রুটিন</b><p class="pre">${esc(c.routine)}</p><b>সিট</b><p class="pre">${esc(c.seat)}</p>${admin?`<button data-class="${esc(n)}">বদলান</button>`:''}</div>`).join('')||'<p>এখনো রুটিন দেওয়া হয়নি।</p>')}
+
+function attPage(){return (admin?`<div class="card"><label>তারিখ<input type="date" id="date" value="${date}"></label></div>`:'')+all().map(([k,s])=>{const h=Object.entries(s.att||{}).filter(([x])=>x.startsWith(date.slice(0,7))).sort().reverse(),v=s.att?.[date];
+ return `<div class="card"><b>${esc(s.name)}</b> (${esc(s.sid)}, ${esc(s.cls)})<br>${admin?`<button data-att="${k}" data-v="1" style="background:${v===true?'#2e7d32':'#9e9e9e'}">এসেছে</button><button data-att="${k}" data-v="0" style="background:${v===false?'#c62828':'#9e9e9e'}">আসেনি</button><br>`:''}<span class="green">উপস্থিত ${bn(h.filter(x=>x[1]).length)} দিন</span>, <span class="red">অনুপস্থিত ${bn(h.filter(x=>!x[1]).length)} দিন</span><details><summary>তারিখ অনুযায়ী</summary>${h.map(([x,y])=>`<div class="m">${dName(x)}<span class="${y?'green':'red'}">${y?'এসেছে':'আসেনি'}</span></div>`).join('')}</details></div>`}).join('')}
+
+const field=(n,l,v,x='')=>`<label>${l}<input name="${n}" value="${esc(v)}" ${x}></label>`;
+function submit(save){view.querySelector('form').onsubmit=e=>{e.preventDefault();const b=e.submitter;b.disabled=true;run(async()=>{await save(Object.fromEntries(new FormData(e.target)));show(page)}).finally(()=>b.disabled=false)}}
+const end='<button>সেভ করুন</button><button type="button" data-page="">বাতিল</button></form>';
 function form(id){const s=list[id]||{start:cur,paid:{}};let photo=s.photo||'';
- view.innerHTML=`<form class="card"><label>ছবি আপলোড<input type="file" accept="image/*" id="file"></label>
- ${id?'':field('sid','আইডি (ইংরেজি অক্ষর, সংখ্যা, -)','','required pattern="[A-Za-z0-9\\-]+"')+field('pw','পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)','','required minlength="6"')}
- ${field('name','নাম',s.name,'required')}${field('cls','শ্রেণি / কোর্স',s.cls)}${field('father','পিতার নাম',s.father)}${field('phone','মোবাইল',s.phone)}${field('addr','ঠিকানা',s.addr)}
- ${field('fee','মাসিক বেতন',s.fee,'type="number" min="0" required')}${field('start','বেতন শুরুর মাস',s.start,'type="month" required')}${field('old','আগের বকেয়া',s.old,'type="number" min="0"')}
- <button>সেভ করুন</button><button type="button" data-back>বাতিল</button></form>`;
+ view.innerHTML=`<form class="card"><label>ছবি<input type="file" accept="image/*" id="file"></label>${id?'':field('sid','আইডি (ইংরেজি অক্ষর/সংখ্যা)','','required pattern="[A-Za-z0-9]+"')+field('pw','পাসওয়ার্ড (৬+ অক্ষর)','','required minlength="6"')}${field('name','নাম',s.name,'required')}${field('cls','ক্লাস',s.cls,'required')}${field('father','পিতার নাম',s.father)}${field('phone','মোবাইল',s.phone)}${field('addr','ঠিকানা',s.addr)}${field('fee','মাসিক বেতন',s.fee,'type="number" min="0" required')}${field('start','বেতন শুরুর মাস',s.start,'type="month" required')}${field('old','আগের বকেয়া',s.old,'type="number" min="0"')}`+end;
  $('#file').onchange=e=>run(async()=>{const b=await createImageBitmap(e.target.files[0]),c=document.createElement('canvas');c.width=180;c.height=220;const r=Math.max(180/b.width,220/b.height);c.getContext('2d').drawImage(b,(180-b.width*r)/2,(220-b.height*r)/2,b.width*r,b.height*r);photo=c.toDataURL('image/jpeg',.75)});
- view.querySelector('form').onsubmit=e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;run(async()=>{
-  const{pw,...v}=Object.fromEntries(new FormData(e.target));let uid=id;
-  if(!uid){uid=(await create(auth2,mail(v.sid),pw)).user.uid;await signOut(auth2)}
-  const data={...s,...v,photo};await setDoc(doc(db,'students',uid),data);list[uid]=data;home()}).finally(()=>btn.disabled=false)}}
-
-function site(){view.innerHTML=`<form class="card">${[['courses','কোর্সসমূহ',info.courses],['contact','যোগাযোগ',info.contact],['text','পেমেন্ট তথ্য (বিকাশ/নগদ নম্বর ও নিয়ম)',pay.text]].map(([n,l,v])=>`<label>${l}<textarea name="${n}" rows="4">${esc(v)}</textarea></label>`).join('')}<button>সেভ করুন</button><button type="button" data-back>বাতিল</button></form>`;
- view.querySelector('form').onsubmit=e=>{e.preventDefault();run(async()=>{const{text,...i}=Object.fromEntries(new FormData(e.target));await setDoc(doc(db,'public','info'),i);await setDoc(doc(db,'settings','pay'),{text});pay={text};showInfo(i);home()})}}
-
-function showInfo(i){info=i;for(const k of['courses','contact'])if(i[k])$('#'+k).textContent=i[k]}
+ submit(async({pw,...v})=>{let k=id;if(!k){k=(await create(auth2,mail(v.sid),pw)).user.uid;await signOut(auth2)}const data={...s,...v,photo};await setDoc(doc(db,'students',k),data);list[k]=data})}
+function classForm(n){const c=classes[n]||{};view.innerHTML=`<form class="card">${field('n','ক্লাসের নাম',n,n?'readonly':'required')}<label>রুটিন<textarea name="routine" rows="6">${esc(c.routine)}</textarea></label><label>সিট<textarea name="seat" rows="6">${esc(c.seat)}</textarea></label>`+end;
+ submit(async({n,...v})=>{const next={...classes,[n]:v};await setDoc(doc(db,'settings','routine'),{classes:next});classes=next})}
+function payForm(){view.innerHTML=`<form class="card"><label>বিকাশ/নগদ নম্বর ও নিয়ম<textarea name="text" rows="5">${esc(pay.text)}</textarea></label>`+end;
+ submit(async v=>{await setDoc(doc(db,'settings','pay'),v);pay=v})}
 
 view.onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset;
- if('open'in x)view.innerHTML=card(x.open);else if('edit'in x)form(x.edit);else if('site'in x)site();else if('back'in x)home();
- else if('del'in x&&confirm('মুছে ফেলবেন?'))run(async()=>{await deleteDoc(doc(db,'students',x.del));delete list[x.del];home()})};
-view.onchange=e=>{const t=e.target,{id,m}=t.dataset;if(!id)return;run(async()=>{const s=structuredClone(list[id]);
- if(m==='old')s.oldPaid=t.checked;else if(t.checked)s.paid[m]=+s.fee;else delete s.paid[m];
- try{await setDoc(doc(db,'students',id),s);list[id]=s}finally{view.innerHTML=card(id)}})};
-
+ if('page'in x)show(x.page||page);else if('edit'in x)form(x.edit);else if('class'in x)classForm(x.class);else if('pay'in x)payForm();
+ else if(x.att)run(async()=>{const v=x.v==='1';await updateDoc(doc(db,'students',x.att),{['att.'+date]:v});(list[x.att].att??={})[date]=v;show('att')});
+ else if(x.del&&confirm('মুছে ফেলবেন?'))run(async()=>{await deleteDoc(doc(db,'students',x.del));delete list[x.del];show('id')})};
+view.onchange=e=>{const t=e.target;if(t.id==='date'&&t.value){date=t.value;show('att');return}const{id,m}=t.dataset;if(!id)return;
+ run(async()=>{const s=structuredClone(list[id]);if(m==='old')s.oldPaid=t.checked;else if(t.checked)s.paid[m]=+s.fee;else delete s.paid[m];
+ try{await setDoc(doc(db,'students',id),s);list[id]=s}finally{show('fee')}})};
 $('#login').onsubmit=e=>{e.preventDefault();const f=e.target;run(async()=>{await signIn(auth,mail(f.id.value),f.pw.value);f.reset()})};
-$('#out').onclick=()=>signOut(auth);
-run(async()=>{await setPersistence(auth2,inMemoryPersistence);const i=await getDoc(doc(db,'public','info'));if(i.exists())showInfo(i.data())});
+$('#back').onclick=()=>show('');$('#out').onclick=()=>signOut(auth);
+run(()=>setPersistence(auth2,inMemoryPersistence));
 onAuthStateChanged(auth,u=>run(async()=>{
- $('#home').hidden=!!u;$('#panel').hidden=!u;view.innerHTML='';list={};admin=false;pay={};
- if(!u)return;
+ $('#login').hidden=!!u;$('#panel').hidden=!u;view.innerHTML='';list={};admin=false;pay={};classes={};date=today;
+ if(!u)return;view.textContent='লোড হচ্ছে…';
  admin=(await getDoc(doc(db,'admins',u.uid))).exists();
  pay=(await getDoc(doc(db,'settings','pay'))).data()||{};
- if(admin){(await getDocs(collection(db,'students'))).forEach(x=>list[x.id]=x.data());home()}
- else{const s=await getDoc(doc(db,'students',u.uid));if(s.exists()){list[u.uid]=s.data();view.innerHTML=card(u.uid)}else view.textContent='আপনার তথ্য পাওয়া যায়নি।'}
-}));
+ classes=(await getDoc(doc(db,'settings','routine'))).data()?.classes||{};
+ if(admin)(await getDocs(collection(db,'students'))).forEach(x=>list[x.id]=x.data());
+ else{const s=await getDoc(doc(db,'students',u.uid));if(s.exists())list[u.uid]=s.data()}
+ show('')}));
 </script>
 </body>
 </html>

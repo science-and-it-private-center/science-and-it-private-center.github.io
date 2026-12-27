@@ -74,7 +74,7 @@ const mail=v=>v.includes('@')?v.trim():v.trim().toLowerCase()+'@student.sic.loca
 const d=new Date(),today=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),cur=today.slice(0,7);
 const mName=m=>new Date(m+'-15').toLocaleDateString(L,{month:'long',year:'numeric'});
 const dName=x=>new Date(x+'T12:00').toLocaleDateString(L,{day:'numeric',month:'long'});
-let admin=false,list={},pay={},classes={},month=cur,page='',tab='routine',rows={},cls=null;
+let admin=false,list={},pay={},classes={},month=cur,page='',tab='routine',rows={},cls=null,groups={};
 function months(a){const r=[];let[y,m]=a.split('-').map(Number);for(;;){const k=y+'-'+String(m).padStart(2,'0');if(k>cur||r.length>240)return r;r.push(k);if(++m>12){m=1;y++}}}
 const due=s=>(s.oldPaid?0:+s.old||0)+months(s.start).filter(m=>s.paid[m]==null).length*s.fee;
 const run=async f=>{$('#msg').textContent='';try{await f()}catch(e){console.error(e);$('#msg').textContent='কাজটি হয়নি: '+(e.code||e.message)}};
@@ -88,13 +88,16 @@ function show(p){page=p;document.body.style.setProperty('--c',PAGES[p]?.[1]||'#3
 
 const row=(icon,label,v)=>`<div class="row"><span>${icon}</span><span><b>${label}:</b><span class="pre">${esc(v)}</span></span></div>`;
 const byClass=p=>['id','att','routine'].includes(p);
-const classNames=()=>[...new Set([...Object.keys(classes),...all().map(([,s])=>(s.cls||'').trim())])].filter(Boolean).sort((a,b)=>a.localeCompare(b,'bn',{numeric:true}));
+const classNames=()=>(page==='routine'?Object.keys(classes):[...new Set([...Object.keys(groups),...all().map(([,s])=>(s.cls||'').trim())])]).filter(Boolean).sort((a,b)=>a.localeCompare(b,'bn',{numeric:true}));
 const inClass=()=>all().filter(([,s])=>(s.cls||'').trim()===cls);
 function classPage(){return (admin?'<button data-addclass>+ ক্লাস যোগ করুন</button>':'')+`<div class="classes">${classNames().map(n=>`<button class="pre" data-cls="${esc(n)}">🏫 ${esc(n)}</button>`).join('')||'<p>কোনো ক্লাস নেই।</p>'}</div>`}
 async function saveClasses(next){await setDoc(doc(db,'settings','routine'),{classes:next});classes=next}
-async function addClass(){const n=(prompt('ক্লাসের নাম লিখুন')||'').trim();if(!n)return;await saveClasses({...classes,[n]:true});show(page)}
-async function dropClass(){const n=cls;if(inClass().length)throw new Error('আগে এই ক্লাসের স্টুডেন্টদের মুছুন বা অন্য ক্লাসে নিন');
- for(const t of['routine','seat'])await removePages(t,n);const next={...classes};delete next[n];await saveClasses(next);cls=null;show(page)}
+async function saveGroups(next){await setDoc(doc(db,'settings','groups'),{classes:next});groups=next}
+async function addClass(){const n=(prompt('ক্লাসের নাম লিখুন')||'').trim();if(!n)return;if(page==='routine')await saveClasses({...classes,[n]:true});else await saveGroups({...groups,[n]:true});show(page)}
+async function dropClass(){const n=cls;
+ if(page==='routine'){for(const t of['routine','seat'])await removePages(t,n);const next={...classes};delete next[n];await saveClasses(next)}
+ else{if(inClass().length)throw new Error('আগে এই ক্লাসের স্টুডেন্টদের মুছুন বা অন্য ক্লাসে নিন');const next={...groups};delete next[n];await saveGroups(next)}
+ cls=null;show(page)}
 const dropButton=()=>admin?'<button data-dropclass style="background:#c62828">🗑️ এই ক্লাস মুছুন</button>':'';
 function idPage(){return (admin?'<button data-edit="">+ নতুন স্টুডেন্ট</button>':'')+(inClass().length?'':'<p>এই ক্লাসে কোনো স্টুডেন্ট নেই।</p>'+dropButton())+inClass().map(([k,s])=>`<div class="idc"><div class="top">🎓 Science and IT Private Center</div>${s.photo?`<img class="face" src="${esc(s.photo)}" alt="">`:'<div class="face">👤</div>'}<h3 class="pre">${esc(s.name)}</h3><div class="pill">🆔 আইডি: ${esc(s.sid)}</div>${row('🏫','ক্লাস',s.cls)}${row('👨','পিতার নাম',s.father)}${row('👩','মাতার নাম',s.mother)}${admin?row('📞','মোবাইল',s.phone):''}${row('🏠','ঠিকানা',s.addr)}<div class="act">${admin?`<button data-edit="${k}">বদলান</button><button data-del="${k}">মুছুন</button>`:''}</div></div>`).join('')}
 
@@ -103,7 +106,7 @@ function feePage(){return `<div class="card"><b>সেন্ড মানি ক
 
 const imgRef=(t,n)=>doc(db,'settings',`img_${t}_${encodeURIComponent(n)}`);
 function routinePage(){const label=tab==='routine'?'রুটিন':'সিট';
- return `<div class="tabs"><button data-tab="routine" class="${tab==='routine'?'on':''}">ক্লাস রুটিন</button><button data-tab="seat" class="${tab==='seat'?'on':''}">সিট</button></div>${admin?'<div class="card"><label>'+label+'ের ছবি বা PDF<input type="file" accept="image/*,application/pdf" id="upload"></label></div>':''}<div class="card"><div data-img="${esc(cls)}">লোড হচ্ছে…</div>${admin?`<button data-rm="${esc(cls)}" style="background:#c62828">🗑️ ${label} মুছুন</button>`:''}</div>`}
+ return `<div class="tabs"><button data-tab="routine" class="${tab==='routine'?'on':''}">ক্লাস রুটিন</button><button data-tab="seat" class="${tab==='seat'?'on':''}">সিট</button></div>${admin?'<div class="card"><label>'+label+'ের ছবি বা PDF<input type="file" accept="image/*,application/pdf" id="upload"></label></div>':''}<div class="card"><div data-img="${esc(cls)}">লোড হচ্ছে…</div>${admin?`<button data-rm="${esc(cls)}" style="background:#c62828">🗑️ ${label} মুছুন</button>`:''}</div>${dropButton()}`}
 const pageRef=(t,n,i)=>doc(db,'settings',`img_${t}_${encodeURIComponent(n)}`+(i>1?`~p${i}`:''));
 function loadImages(){const t=tab;view.querySelectorAll('[data-img]').forEach(el=>run(async()=>{const n=el.dataset.img,x=(await getDoc(imgRef(t,n))).data();
  if(!x?.src){el.textContent='ছবি দেওয়া হয়নি';return}
@@ -159,7 +162,7 @@ const end='<button>সেভ করুন</button><button type="button" data-pag
 function form(id){const s=list[id]||{start:cur,paid:{},cls:cls||''};let photo=s.photo||'';
  view.innerHTML=`<form class="card"><label>ছবি<input type="file" accept="image/*" id="file"></label>${id?'':field('sid','আইডি নম্বর','','required inputmode="numeric" pattern="[0-9]+"')+field('pw','পিন (৬ সংখ্যা)','','required inputmode="numeric" pattern="[0-9]{6}"')}${field('name','👤 নাম',s.name,'required')}${field('cls','🏫 ক্লাস',s.cls,'required')}${field('father','👨 পিতার নাম',s.father)}${field('mother','👩 মাতার নাম',s.mother)}${field('phone','📞 মোবাইল (শুধু অ্যাডমিন দেখবে)',s.phone,'type="tel"')}${field('addr','🏠 ঠিকানা',s.addr)}${field('fee','মাসিক বেতন',s.fee,'type="number" min="0" required')}${field('start','বেতন শুরুর মাস',s.start,'type="month" required')}${field('old','আগের বকেয়া',s.old,'type="number" min="0"')}`+end;
  $('#file').onchange=e=>run(async()=>{const b=await createImageBitmap(e.target.files[0]),c=document.createElement('canvas');c.width=180;c.height=220;const r=Math.max(180/b.width,220/b.height);c.getContext('2d').drawImage(b,(180-b.width*r)/2,(220-b.height*r)/2,b.width*r,b.height*r);photo=c.toDataURL('image/jpeg',.75)});
- submit(async({pw,...v})=>{let k=id;if(!k){k=(await create(auth2,mail(v.sid),pw)).user.uid;await signOut(auth2)}v.cls=v.cls.trim();if(!classes[v.cls])await saveClasses({...classes,[v.cls]:true});const data={...s,...v,photo};await setDoc(doc(db,'students',k),data);list[k]=data})}
+ submit(async({pw,...v})=>{let k=id;if(!k){k=(await create(auth2,mail(v.sid),pw)).user.uid;await signOut(auth2)}v.cls=v.cls.trim();if(!groups[v.cls])await saveGroups({...groups,[v.cls]:true});const data={...s,...v,photo};await setDoc(doc(db,'students',k),data);list[k]=data})}
 function payForm(){view.innerHTML=`<form class="card">${field('bkash','বিকাশ নম্বর (Send Money)',pay.bkash,'type="tel"')}${field('nagad','নগদ নম্বর (Send Money)',pay.nagad,'type="tel"')}`+end;
  submit(async v=>{await setDoc(doc(db,'settings','pay'),v);pay=v})}
 
@@ -177,11 +180,12 @@ $('#back').onclick=()=>{if(view.querySelector('form:not(#trx)'))show(page);else 
 view.onsubmit=e=>{if(e.target.id!=='trx')return;e.preventDefault();const b=e.submitter;b.disabled=true;run(()=>sendTrx(e.target)).finally(()=>b.disabled=false)};$('#out').onclick=()=>signOut(auth);
 run(()=>setPersistence(auth2,inMemoryPersistence));
 onAuthStateChanged(auth,u=>run(async()=>{
- $('#login').hidden=!!u;$('#panel').hidden=!u;view.innerHTML='';list={};admin=false;pay={};classes={};month=cur;rows={};cls=null;
+ $('#login').hidden=!!u;$('#panel').hidden=!u;view.innerHTML='';list={};admin=false;pay={};classes={};month=cur;rows={};cls=null;groups={};
  if(!u)return;view.textContent='লোড হচ্ছে…';
  admin=(await getDoc(doc(db,'admins',u.uid))).exists();
  pay=(await getDoc(doc(db,'settings','pay'))).data()||{};
  classes=(await getDoc(doc(db,'settings','routine'))).data()?.classes||{};
+ groups=(await getDoc(doc(db,'settings','groups'))).data()?.classes||{};
  if(admin)(await getDocs(collection(db,'students'))).forEach(x=>list[x.id]=x.data());
  else{const s=await getDoc(doc(db,'students',u.uid));if(s.exists())list[u.uid]=s.data()}
  show('')}));

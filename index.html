@@ -41,6 +41,7 @@ header{background:linear-gradient(120deg,#7b5cd6,#d6609f,#3f9fd8)}.nav{backgroun
 .idc .face{display:block;width:104px;height:126px;margin:-46px auto 0;border-radius:16px;border:4px solid #fff;object-fit:cover;background:#ede7f6;font-size:3.4rem;text-align:center;line-height:118px}
 .idc h3{text-align:center;margin:6px 0}.pill{display:table;margin:0 auto 8px;background:#311b92;color:#fff;border-radius:20px;padding:3px 18px;font-weight:700}
 .row{display:flex;gap:10px;background:#ffffffb8;margin:6px 10px;padding:7px 10px;border-radius:10px}.row b{margin-right:4px}.idc .act{text-align:center;padding:6px}
+.classes button{display:block;width:100%;margin:10px 0;padding:22px;font-size:1.25rem;font-weight:700;border-radius:16px}
 </style>
 </head>
 <body>
@@ -58,7 +59,7 @@ const config={apiKey:"AIzaSyDq3HEv8VEu79e4vbHbacAhjJjJViHBYwQ",authDomain:"scien
 const app=initializeApp(config),auth=getAuth(app),db=getFirestore(app),auth2=getAuth(initializeApp(config,'maker'));
 let lang='bn';try{lang=localStorage.getItem('lang')||'bn'}catch{}
 const L=lang==='en'?'en-GB':'bn-BD';
-const EN=`মাতার নাম|Mother's name;আইডি নম্বর|ID number;শুধু অ্যাডমিন দেখবে|admin only;লগইন|Login;আইডি নম্বর (অ্যাডমিন হলে ইমেইল)|ID number (admin: email);পিন|PIN;প্রবেশ করুন|Sign in;ব্যাক|Back;হোম|Home;লগআউট|Log out;স্টুডেন্ট আইডি|Student ID;উপস্থিতি|Attendance;রুটিন ও সিট|Routine & Seats;পেমেন্ট|Payment;সেটিংস (অ্যাডমিন)|Settings (Admin);সেটিংস|Settings;নতুন স্টুডেন্ট|New student;স্টুডেন্ট বদলান বা মুছুন|Edit or delete students;রুটিনের ছবি বা PDF|Routine image or PDF;সিটের ছবি বা PDF|Seat image or PDF;রুটিনের ছবি|Routine image;সিটের ছবি|Seat image;বিকাশ / নগদ নম্বর|bKash / Nagad numbers;নিজের পিন বদলান|Change my PIN;নতুন ৬ সংখ্যার পিন|New 6-digit PIN;পিন বদলে গেছে|PIN changed;ছবি|Photo;আইডি|ID;পিন (৬ সংখ্যা)|PIN (6 digits);ক্লাসের নাম|Class name;ক্লাস রুটিন|Class routine;ক্লাস|Class;সিট মুছুন|Delete seat plan;রুটিন মুছুন|Delete routine;সিট|Seats;নাম|Name;পিতার নাম|Father's name;মোবাইল|Mobile;ঠিকানা|Address;মাসিক বেতন|Monthly fee;বেতন শুরুর মাস|Fee start month;আগের বকেয়া|Previous due;বকেয়া|Due;মাসের হিসাব|Monthly record;সেভ করুন|Save;বাতিল|Cancel;বদলান|Edit;মুছুন|Delete;মুছে ফেলবেন?|Delete this?;লোড হচ্ছে…|Loading…;ছবি দেওয়া হয়নি|No image yet;এখনো কোনো ছবি দেওয়া হয়নি।|Nothing added yet.;মাস|Month;মোট|Total;ঘরে চাপলে|Tap a cell:;উপস্থিত, আবার চাপলে|present, tap again:;অনুপস্থিত, আবার চাপলে খালি।|absent, again: blank.;সেন্ড মানি করে পেমেন্ট|Pay by Send Money;বিকাশ|bKash;নগদ|Nagad;নম্বর দেওয়া হয়নি|No number yet;নম্বর কপি|Copy number;কপি হয়েছে|Copied;বা|or;অ্যাপে|app, tap;চাপুন, নম্বরটি দিন, রেফারেন্সে স্টুডেন্ট আইডি লিখুন। তারপর ট্রানজেকশন আইডি সেন্টারে জানান।|enter the number, put the student ID as reference, then submit the transaction ID.;নম্বর যোগ করুন|Add numbers;টাকা পাঠানোর পর তথ্য জমা দিন|Submit details after sending;মাধ্যম|Method;কোন মাস|Which month;যে নম্বর থেকে পাঠিয়েছেন|Sender number;ট্রানজেকশন আইডি|Transaction ID;পেমেন্টের স্ক্রিনশট|Payment screenshot;জমা দিন|Submit;ট্রানজেকশন|Transactions;স্ক্রিনশট দেখুন|View screenshot;কোনো জমা নেই।|No submissions.;যাচাই বাকি|Pending;গৃহীত|Accepted;গ্রহণ|Accept;জমা হয়েছে। অ্যাডমিন যাচাই করবেন।|Submitted. The admin will verify.;স্টুডেন্ট লগইন করলে এখানে ট্রানজেকশন আইডি ও স্ক্রিনশট জমার ঘর দেখবে। জমাগুলো নিচে আসবে।|Students see the transaction and screenshot form here. Submissions appear below.;কাজটি হয়নি|Failed`.split(';').map(x=>x.split('|')).sort((a,b)=>b[0].length-a[0].length)
+const EN=`ক্লাস যোগ করুন|Add class;এই ক্লাস মুছুন|Delete this class;কোনো ক্লাস নেই।|No classes yet.;এই ক্লাসে কোনো স্টুডেন্ট নেই।|No students in this class.;ক্লাসের নাম লিখুন|Enter class name;মাতার নাম|Mother's name;আইডি নম্বর|ID number;শুধু অ্যাডমিন দেখবে|admin only;লগইন|Login;আইডি নম্বর (অ্যাডমিন হলে ইমেইল)|ID number (admin: email);পিন|PIN;প্রবেশ করুন|Sign in;ব্যাক|Back;হোম|Home;লগআউট|Log out;স্টুডেন্ট আইডি|Student ID;উপস্থিতি|Attendance;রুটিন ও সিট|Routine & Seats;পেমেন্ট|Payment;সেটিংস (অ্যাডমিন)|Settings (Admin);সেটিংস|Settings;নতুন স্টুডেন্ট|New student;স্টুডেন্ট বদলান বা মুছুন|Edit or delete students;রুটিনের ছবি বা PDF|Routine image or PDF;সিটের ছবি বা PDF|Seat image or PDF;রুটিনের ছবি|Routine image;সিটের ছবি|Seat image;বিকাশ / নগদ নম্বর|bKash / Nagad numbers;নিজের পিন বদলান|Change my PIN;নতুন ৬ সংখ্যার পিন|New 6-digit PIN;পিন বদলে গেছে|PIN changed;ছবি|Photo;আইডি|ID;পিন (৬ সংখ্যা)|PIN (6 digits);ক্লাসের নাম|Class name;ক্লাস রুটিন|Class routine;ক্লাস|Class;সিট মুছুন|Delete seat plan;রুটিন মুছুন|Delete routine;সিট|Seats;নাম|Name;পিতার নাম|Father's name;মোবাইল|Mobile;ঠিকানা|Address;মাসিক বেতন|Monthly fee;বেতন শুরুর মাস|Fee start month;আগের বকেয়া|Previous due;বকেয়া|Due;মাসের হিসাব|Monthly record;সেভ করুন|Save;বাতিল|Cancel;বদলান|Edit;মুছুন|Delete;মুছে ফেলবেন?|Delete this?;লোড হচ্ছে…|Loading…;ছবি দেওয়া হয়নি|No image yet;এখনো কোনো ছবি দেওয়া হয়নি।|Nothing added yet.;মাস|Month;মোট|Total;ঘরে চাপলে|Tap a cell:;উপস্থিত, আবার চাপলে|present, tap again:;অনুপস্থিত, আবার চাপলে খালি।|absent, again: blank.;সেন্ড মানি করে পেমেন্ট|Pay by Send Money;বিকাশ|bKash;নগদ|Nagad;নম্বর দেওয়া হয়নি|No number yet;নম্বর কপি|Copy number;কপি হয়েছে|Copied;বা|or;অ্যাপে|app, tap;চাপুন, নম্বরটি দিন, রেফারেন্সে স্টুডেন্ট আইডি লিখুন। তারপর ট্রানজেকশন আইডি সেন্টারে জানান।|enter the number, put the student ID as reference, then submit the transaction ID.;নম্বর যোগ করুন|Add numbers;টাকা পাঠানোর পর তথ্য জমা দিন|Submit details after sending;মাধ্যম|Method;কোন মাস|Which month;যে নম্বর থেকে পাঠিয়েছেন|Sender number;ট্রানজেকশন আইডি|Transaction ID;পেমেন্টের স্ক্রিনশট|Payment screenshot;জমা দিন|Submit;ট্রানজেকশন|Transactions;স্ক্রিনশট দেখুন|View screenshot;কোনো জমা নেই।|No submissions.;যাচাই বাকি|Pending;গৃহীত|Accepted;গ্রহণ|Accept;জমা হয়েছে। অ্যাডমিন যাচাই করবেন।|Submitted. The admin will verify.;স্টুডেন্ট লগইন করলে এখানে ট্রানজেকশন আইডি ও স্ক্রিনশট জমার ঘর দেখবে। জমাগুলো নিচে আসবে।|Students see the transaction and screenshot form here. Submissions appear below.;কাজটি হয়নি|Failed`.split(';').map(x=>x.split('|')).sort((a,b)=>b[0].length-a[0].length)
  .map(([b,e])=>[new RegExp('(?<![\\u0981-\\u09E3])'+b.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\u0981-\\u09E3])','g'),e]);
 const tr=t=>lang==='en'?EN.reduce((s,[re,e])=>s.replace(re,e),t):t;
 function translate(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);for(let n=root.nodeType===3?root:w.nextNode();n;n=w.nextNode()){if(n.parentElement?.closest('script,style,textarea,.pre,#lang,td:first-child'))continue;const v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}}
@@ -73,7 +74,7 @@ const mail=v=>v.includes('@')?v.trim():v.trim().toLowerCase()+'@student.sic.loca
 const d=new Date(),today=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),cur=today.slice(0,7);
 const mName=m=>new Date(m+'-15').toLocaleDateString(L,{month:'long',year:'numeric'});
 const dName=x=>new Date(x+'T12:00').toLocaleDateString(L,{day:'numeric',month:'long'});
-let admin=false,list={},pay={},classes={},month=cur,page='',tab='routine',rows={};
+let admin=false,list={},pay={},classes={},month=cur,page='',tab='routine',rows={},cls=null;
 function months(a){const r=[];let[y,m]=a.split('-').map(Number);for(;;){const k=y+'-'+String(m).padStart(2,'0');if(k>cur||r.length>240)return r;r.push(k);if(++m>12){m=1;y++}}}
 const due=s=>(s.oldPaid?0:+s.old||0)+months(s.start).filter(m=>s.paid[m]==null).length*s.fee;
 const run=async f=>{$('#msg').textContent='';try{await f()}catch(e){console.error(e);$('#msg').textContent='কাজটি হয়নি: '+(e.code||e.message)}};
@@ -82,18 +83,27 @@ const pic=s=>s.photo?`<img src="${esc(s.photo)}" alt="">`:'';
 const PAGES={id:['🪪 স্টুডেন্ট আইডি','#1565c0'],att:['✅ উপস্থিতি','#6a1b9a'],routine:['📅 রুটিন ও সিট','#e65100'],fee:['💳 পেমেন্ট','#2e7d32'],set:['⚙️ সেটিংস','#37474f']};
 function show(p){page=p;document.body.style.setProperty('--c',PAGES[p]?.[1]||'#3949ab');
  if(!p){view.innerHTML=`<div id="grid">${Object.entries(PAGES).filter(([k])=>k!=='set').map(([k,[n,c]])=>`<button data-page="${k}" style="background:${c}">${n}</button>`).join('')}</div>${admin?'<button id="set" data-page="set">⚙️ সেটিংস (অ্যাডমিন)</button>':''}`;return}
- view.innerHTML=`<h2 style="color:var(--c)">${PAGES[p][0]}</h2>`+({id:idPage,fee:feePage,routine:routinePage,att:attPage,set:setPage})[p]();
- if(p==='routine')loadImages();if(p==='att')run(loadSheet);else if(admin)run(saveRoster);if(p==='fee')run(loadPays)}
+ view.innerHTML=`<h2 style="color:var(--c)">${PAGES[p][0]}</h2>`+(byClass(p)&&cls===null?classPage():(byClass(p)?`<h3 class="pre">🏫 ${esc(cls)}</h3>`:'')+({id:idPage,fee:feePage,routine:routinePage,att:attPage,set:setPage})[p]());
+ if(p==='routine'&&cls!==null)loadImages();if(p==='att'&&cls!==null)run(loadSheet);else if(admin)run(saveRoster);if(p==='fee')run(loadPays)}
 
 const row=(icon,label,v)=>`<div class="row"><span>${icon}</span><span><b>${label}:</b><span class="pre">${esc(v)}</span></span></div>`;
-function idPage(){return (admin?'<button data-edit="">+ নতুন স্টুডেন্ট</button>':'')+all().map(([k,s])=>`<div class="idc"><div class="top">🎓 Science and IT Private Center</div>${s.photo?`<img class="face" src="${esc(s.photo)}" alt="">`:'<div class="face">👤</div>'}<h3 class="pre">${esc(s.name)}</h3><div class="pill">🆔 আইডি: ${esc(s.sid)}</div>${row('🏫','ক্লাস',s.cls)}${row('👨','পিতার নাম',s.father)}${row('👩','মাতার নাম',s.mother)}${admin?row('📞','মোবাইল',s.phone):''}${row('🏠','ঠিকানা',s.addr)}<div class="act">${admin?`<button data-edit="${k}">বদলান</button><button data-del="${k}">মুছুন</button>`:''}</div></div>`).join('')}
+const byClass=p=>['id','att','routine'].includes(p);
+const classNames=()=>[...new Set([...Object.keys(classes),...all().map(([,s])=>(s.cls||'').trim())])].filter(Boolean).sort((a,b)=>a.localeCompare(b,'bn',{numeric:true}));
+const inClass=()=>all().filter(([,s])=>(s.cls||'').trim()===cls);
+function classPage(){return (admin?'<button data-addclass>+ ক্লাস যোগ করুন</button>':'')+`<div class="classes">${classNames().map(n=>`<button class="pre" data-cls="${esc(n)}">🏫 ${esc(n)}</button>`).join('')||'<p>কোনো ক্লাস নেই।</p>'}</div>`}
+async function saveClasses(next){await setDoc(doc(db,'settings','routine'),{classes:next});classes=next}
+async function addClass(){const n=(prompt('ক্লাসের নাম লিখুন')||'').trim();if(!n)return;await saveClasses({...classes,[n]:true});show(page)}
+async function dropClass(){const n=cls;if(inClass().length)throw new Error('আগে এই ক্লাসের স্টুডেন্টদের মুছুন বা অন্য ক্লাসে নিন');
+ for(const t of['routine','seat'])await removePages(t,n);const next={...classes};delete next[n];await saveClasses(next);cls=null;show(page)}
+const dropButton=()=>admin?'<button data-dropclass style="background:#c62828">🗑️ এই ক্লাস মুছুন</button>':'';
+function idPage(){return (admin?'<button data-edit="">+ নতুন স্টুডেন্ট</button>':'')+(inClass().length?'':'<p>এই ক্লাসে কোনো স্টুডেন্ট নেই।</p>'+dropButton())+inClass().map(([k,s])=>`<div class="idc"><div class="top">🎓 Science and IT Private Center</div>${s.photo?`<img class="face" src="${esc(s.photo)}" alt="">`:'<div class="face">👤</div>'}<h3 class="pre">${esc(s.name)}</h3><div class="pill">🆔 আইডি: ${esc(s.sid)}</div>${row('🏫','ক্লাস',s.cls)}${row('👨','পিতার নাম',s.father)}${row('👩','মাতার নাম',s.mother)}${admin?row('📞','মোবাইল',s.phone):''}${row('🏠','ঠিকানা',s.addr)}<div class="act">${admin?`<button data-edit="${k}">বদলান</button><button data-del="${k}">মুছুন</button>`:''}</div></div>`).join('')}
 
 const WAYS=[['bkash','বিকাশ','#c2185b'],['nagad','নগদ','#e65100']];
 function feePage(){return `<div class="card"><b>সেন্ড মানি করে পেমেন্ট</b>${WAYS.map(([k,n,c])=>`<div class="m"><span style="color:${c}"><b>${n}:</b> ${esc(pay[k]||'নম্বর দেওয়া হয়নি')}</span>${pay[k]?`<button data-copy="${esc(pay[k])}" style="background:${c}">নম্বর কপি</button>`:''}</div>`).join('')}<p>বিকাশ বা নগদ অ্যাপে <b>Send Money</b> চাপুন, নম্বরটি দিন, রেফারেন্সে স্টুডেন্ট আইডি লিখুন। তারপর ট্রানজেকশন আইডি সেন্টারে জানান।</p>${admin?'<button data-pay>নম্বর যোগ করুন</button>':''}</div>`+all().map(([k,s])=>`<div class="card"><b>${esc(s.name)}</b> (${esc(s.sid)})<br>মাসিক বেতন ৳${bn(s.fee)}<br><span class="${due(s)?'red':'green'}">বকেয়া ৳${bn(due(s))}</span><details><summary>মাসের হিসাব</summary>${+s.old?`<div class="m">আগের বকেয়া ৳${bn(s.old)}<input type="checkbox" data-id="${k}" data-m="old" ${s.oldPaid?'checked':''} ${admin?'':'disabled'}></div>`:''}${[...new Set([...months(s.start),...Object.keys(s.paid)])].sort().reverse().map(m=>`<div class="m">${mName(m)}<input type="checkbox" data-id="${k}" data-m="${m}" ${s.paid[m]!=null?'checked':''} ${admin?'':'disabled'}></div>`).join('')}</details></div>`).join('')+(admin?'<div class="card">স্টুডেন্ট লগইন করলে এখানে ট্রানজেকশন আইডি ও স্ক্রিনশট জমার ঘর দেখবে। জমাগুলো নিচে আসবে।</div>':Object.entries(list).map(([k,s])=>payRequest(k,s)).join(''))+'<h3>ট্রানজেকশন</h3><div id="pays">লোড হচ্ছে…</div>'}
 
 const imgRef=(t,n)=>doc(db,'settings',`img_${t}_${encodeURIComponent(n)}`);
 function routinePage(){const label=tab==='routine'?'রুটিন':'সিট';
- return `<div class="tabs"><button data-tab="routine" class="${tab==='routine'?'on':''}">ক্লাস রুটিন</button><button data-tab="seat" class="${tab==='seat'?'on':''}">সিট</button></div>${admin?'<div class="card"><label>ক্লাসের নাম<input id="cname"></label><label>'+label+'ের ছবি বা PDF<input type="file" accept="image/*,application/pdf" id="upload"></label></div>':''}`+(Object.keys(classes).sort().map(n=>`<div class="card"><h3>ক্লাস: ${esc(n)}</h3><div data-img="${esc(n)}">লোড হচ্ছে…</div>${admin?`<button data-rm="${esc(n)}" style="background:#c62828">🗑️ ${label} মুছুন</button>`:''}</div>`).join('')||'<p>এখনো কোনো ছবি দেওয়া হয়নি।</p>')}
+ return `<div class="tabs"><button data-tab="routine" class="${tab==='routine'?'on':''}">ক্লাস রুটিন</button><button data-tab="seat" class="${tab==='seat'?'on':''}">সিট</button></div>${admin?'<div class="card"><label>'+label+'ের ছবি বা PDF<input type="file" accept="image/*,application/pdf" id="upload"></label></div>':''}<div class="card"><div data-img="${esc(cls)}">লোড হচ্ছে…</div>${admin?`<button data-rm="${esc(cls)}" style="background:#c62828">🗑️ ${label} মুছুন</button>`:''}</div>`}
 const pageRef=(t,n,i)=>doc(db,'settings',`img_${t}_${encodeURIComponent(n)}`+(i>1?`~p${i}`:''));
 function loadImages(){const t=tab;view.querySelectorAll('[data-img]').forEach(el=>run(async()=>{const n=el.dataset.img,x=(await getDoc(imgRef(t,n))).data();
  if(!x?.src){el.textContent='ছবি দেওয়া হয়নি';return}
@@ -105,18 +115,15 @@ function pack(source,w,h){const c=document.createElement('canvas'),g=c.getContex
 async function pdfPages(file){const base='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/',lib=await import(base+'pdf.min.mjs');lib.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.mjs';
  const pdf=await lib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;if(pdf.numPages>10)throw new Error('PDF সর্বোচ্চ ১০ পৃষ্ঠার হতে পারবে');
  const out=[];for(let i=1;i<=pdf.numPages;i++){const pg=await pdf.getPage(i),base1=pg.getViewport({scale:1}),v=pg.getViewport({scale:1600/Math.max(base1.width,base1.height)}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;out.push(pack(c,c.width,c.height))}return out}
-async function upload(file){const n=$('#cname').value.trim(),t=tab;if(!n){$('#msg').textContent='আগে ক্লাসের নাম লিখুন, তারপর ফাইল দিন।';$('#upload').value='';return}
+async function upload(file){const n=cls,t=tab;
  $('#msg').textContent='আপলোড হচ্ছে, অপেক্ষা করুন…';let src;
  if(file.type==='application/pdf'||/\.pdf$/i.test(file.name))src=await pdfPages(file);else{const b=await createImageBitmap(file);src=[pack(b,b.width,b.height)]}
  await removePages(t,n);
  for(let i=src.length;i>1;i--)await setDoc(pageRef(t,n,i),{src:src[i-1]});
  await setDoc(imgRef(t,n),{src:src[0],pages:src.length});
- const next={...classes,[n]:true};await setDoc(doc(db,'settings','routine'),{classes:next});classes=next;$('#msg').textContent='';show('routine')}
+ await saveClasses({...classes,[n]:true});$('#msg').textContent='';show('routine')}
 async function removePages(t,n){const x=(await getDoc(imgRef(t,n))).data();for(let i=2;i<=(x?.pages||1);i++)await deleteDoc(pageRef(t,n,i));if(x)await deleteDoc(imgRef(t,n))}
-async function removeClass(n){const t=tab;await removePages(t,n);
- // keep the class listed while its other tab still has a picture
- if(!(await getDoc(imgRef(t==='routine'?'seat':'routine',n))).exists()){const next={...classes};delete next[n];await setDoc(doc(db,'settings','routine'),{classes:next});classes=next}
- show('routine')}
+async function removeClass(n){await removePages(tab,n);show('routine')}
 const days=()=>{const[y,m]=month.split('-').map(Number);return Array.from({length:new Date(y,m,0).getDate()},(_,i)=>String(i+1).padStart(2,'0'))};
 function attPage(){return `<label>মাস <input type="month" id="month" value="${month}"></label>${admin?'<p>ঘরে চাপলে ✅ উপস্থিত, আবার চাপলে ❌ অনুপস্থিত, আবার চাপলে খালি।</p>':''}<div class="sheet" id="sheet">লোড হচ্ছে…</div>`}
 const saveRoster=()=>setDoc(doc(db,'settings','roster'),{students:Object.fromEntries(all().map(([k,s])=>[k,{n:s.name,s:s.sid,c:s.cls}]))});
@@ -125,7 +132,7 @@ async function loadSheet(){const m=month;if(admin)await saveRoster();
  if(m===month&&page==='att'){rows=Object.fromEntries(Object.entries(roster).map(([k,s])=>[k,{...s,d:x?.rows?.[k]?.d||{}}]));drawSheet()}}
 const mark=v=>v===true?'✅':v===false?'❌':'';
 function drawSheet(){const el=$('#sheet'),top=el.scrollTop,left=el.scrollLeft,D=days();
- el.innerHTML=`<table><tr><th>নাম</th>${D.map(x=>`<th>${bn(+x)}</th>`).join('')}<th>মোট</th></tr>${Object.entries(rows).sort((a,b)=>a[1].s.localeCompare(b[1].s,undefined,{numeric:true})).map(([k,s])=>`<tr><td>${esc(s.n)}<br><small>${esc(s.s)}, ${esc(s.c)}</small></td>${D.map(x=>`<td>${admin?`<button data-cell="${k}" data-day="${x}">${mark(s.d?.[x])||'·'}</button>`:mark(s.d?.[x])}</td>`).join('')}<td><b>${bn(Object.values(s.d||{}).filter(v=>v===true).length)}</b></td></tr>`).join('')}</table>`;
+ el.innerHTML=`<table><tr><th>নাম</th>${D.map(x=>`<th>${bn(+x)}</th>`).join('')}<th>মোট</th></tr>${Object.entries(rows).filter(([,s])=>(s.c||'').trim()===cls).sort((a,b)=>a[1].s.localeCompare(b[1].s,undefined,{numeric:true})).map(([k,s])=>`<tr><td>${esc(s.n)}<br><small>${esc(s.s)}, ${esc(s.c)}</small></td>${D.map(x=>`<td>${admin?`<button data-cell="${k}" data-day="${x}">${mark(s.d?.[x])||'·'}</button>`:mark(s.d?.[x])}</td>`).join('')}<td><b>${bn(Object.values(s.d||{}).filter(v=>v===true).length)}</b></td></tr>`).join('')}</table>`;
  el.scrollTop=top;el.scrollLeft=left}
 async function toggle(b){const{cell:k,day}=b.dataset,old=rows[k].d?.[day],v=old===true?false:old===false?null:true;b.disabled=true;
  try{await setDoc(doc(db,'settings','att_'+month),{rows:{[k]:{d:{[day]:v}}}},{merge:true});(rows[k].d??={})[day]=v;drawSheet()}finally{b.disabled=false}}
@@ -149,15 +156,15 @@ async function decide(id,status){const x=pays[id],s=list[x.uid];
 const field=(n,l,v,x='')=>`<label>${l}<input name="${n}" value="${esc(v)}" ${x}></label>`;
 function submit(save){view.querySelector('form').onsubmit=e=>{e.preventDefault();const b=e.submitter;b.disabled=true;run(async()=>{await save(Object.fromEntries(new FormData(e.target)));show(page)}).finally(()=>b.disabled=false)}}
 const end='<button>সেভ করুন</button><button type="button" data-page="">বাতিল</button></form>';
-function form(id){const s=list[id]||{start:cur,paid:{}};let photo=s.photo||'';
+function form(id){const s=list[id]||{start:cur,paid:{},cls:cls||''};let photo=s.photo||'';
  view.innerHTML=`<form class="card"><label>ছবি<input type="file" accept="image/*" id="file"></label>${id?'':field('sid','আইডি নম্বর','','required inputmode="numeric" pattern="[0-9]+"')+field('pw','পিন (৬ সংখ্যা)','','required inputmode="numeric" pattern="[0-9]{6}"')}${field('name','👤 নাম',s.name,'required')}${field('cls','🏫 ক্লাস',s.cls,'required')}${field('father','👨 পিতার নাম',s.father)}${field('mother','👩 মাতার নাম',s.mother)}${field('phone','📞 মোবাইল (শুধু অ্যাডমিন দেখবে)',s.phone,'type="tel"')}${field('addr','🏠 ঠিকানা',s.addr)}${field('fee','মাসিক বেতন',s.fee,'type="number" min="0" required')}${field('start','বেতন শুরুর মাস',s.start,'type="month" required')}${field('old','আগের বকেয়া',s.old,'type="number" min="0"')}`+end;
  $('#file').onchange=e=>run(async()=>{const b=await createImageBitmap(e.target.files[0]),c=document.createElement('canvas');c.width=180;c.height=220;const r=Math.max(180/b.width,220/b.height);c.getContext('2d').drawImage(b,(180-b.width*r)/2,(220-b.height*r)/2,b.width*r,b.height*r);photo=c.toDataURL('image/jpeg',.75)});
- submit(async({pw,...v})=>{let k=id;if(!k){k=(await create(auth2,mail(v.sid),pw)).user.uid;await signOut(auth2)}const data={...s,...v,photo};await setDoc(doc(db,'students',k),data);list[k]=data})}
+ submit(async({pw,...v})=>{let k=id;if(!k){k=(await create(auth2,mail(v.sid),pw)).user.uid;await signOut(auth2)}v.cls=v.cls.trim();if(!classes[v.cls])await saveClasses({...classes,[v.cls]:true});const data={...s,...v,photo};await setDoc(doc(db,'students',k),data);list[k]=data})}
 function payForm(){view.innerHTML=`<form class="card">${field('bkash','বিকাশ নম্বর (Send Money)',pay.bkash,'type="tel"')}${field('nagad','নগদ নম্বর (Send Money)',pay.nagad,'type="tel"')}`+end;
  submit(async v=>{await setDoc(doc(db,'settings','pay'),v);pay=v})}
 
 view.onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset;
- if('page'in x)show(x.page||page);else if('rm'in x){if(confirm('মুছে ফেলবেন?'))run(()=>removeClass(x.rm))}else if(x.go){tab=x.go;show('routine')}else if('pin'in x)pinForm();else if(x.ok)run(()=>decide(x.ok,'ok'));else if(x.no)run(()=>decide(x.no,'no'));else if('edit'in x)form(x.edit);else if('pay'in x)payForm();else if(x.tab){tab=x.tab;show('routine')}else if(x.cell)run(()=>toggle(b));
+ if('page'in x){if(x.page&&x.page!==page)cls=null;show(x.page||page)}else if('cls'in x){cls=x.cls;show(page)}else if('addclass'in x)run(addClass);else if('dropclass'in x){if(confirm('মুছে ফেলবেন?'))run(dropClass)}else if('rm'in x){if(confirm('মুছে ফেলবেন?'))run(()=>removeClass(x.rm))}else if(x.go){tab=x.go;cls=null;show('routine')}else if('pin'in x)pinForm();else if(x.ok)run(()=>decide(x.ok,'ok'));else if(x.no)run(()=>decide(x.no,'no'));else if('edit'in x)form(x.edit);else if('pay'in x)payForm();else if(x.tab){tab=x.tab;show('routine')}else if(x.cell)run(()=>toggle(b));
  else if(x.copy)run(async()=>{await navigator.clipboard.writeText(x.copy);b.textContent='কপি হয়েছে'});
  else if(x.del&&confirm('মুছে ফেলবেন?'))run(async()=>{await deleteDoc(doc(db,'students',x.del));delete list[x.del];show('id')})};
 view.onchange=e=>{const t=e.target;if(t.id==='month'&&t.value){month=t.value;show('att');return}
@@ -166,11 +173,11 @@ view.onchange=e=>{const t=e.target;if(t.id==='month'&&t.value){month=t.value;sho
  try{await setDoc(doc(db,'students',id),s);list[id]=s}finally{show('fee')}})};
 $('#login').elements.id.oninput=e=>$('#login').elements.pw.inputMode=e.target.value.includes('@')?'text':'numeric';
 $('#login').onsubmit=e=>{e.preventDefault();const f=e.target;run(async()=>{await signIn(auth,mail(f.id.value),f.pw.value);f.reset()})};
-$('#back').onclick=()=>show(view.querySelector('form:not(#trx)')?page:'');$('#home').onclick=()=>show('');
+$('#back').onclick=()=>{if(view.querySelector('form:not(#trx)'))show(page);else if(byClass(page)&&cls!==null){cls=null;show(page)}else show('')};$('#home').onclick=()=>{cls=null;show('')};
 view.onsubmit=e=>{if(e.target.id!=='trx')return;e.preventDefault();const b=e.submitter;b.disabled=true;run(()=>sendTrx(e.target)).finally(()=>b.disabled=false)};$('#out').onclick=()=>signOut(auth);
 run(()=>setPersistence(auth2,inMemoryPersistence));
 onAuthStateChanged(auth,u=>run(async()=>{
- $('#login').hidden=!!u;$('#panel').hidden=!u;view.innerHTML='';list={};admin=false;pay={};classes={};month=cur;rows={};
+ $('#login').hidden=!!u;$('#panel').hidden=!u;view.innerHTML='';list={};admin=false;pay={};classes={};month=cur;rows={};cls=null;
  if(!u)return;view.textContent='লোড হচ্ছে…';
  admin=(await getDoc(doc(db,'admins',u.uid))).exists();
  pay=(await getDoc(doc(db,'settings','pay'))).data()||{};
